@@ -1,0 +1,73 @@
+{
+  "scope": "dual_robot_region_followup",
+  "authority": "2026-11-04 explicit NEW human authorization max4 each totalwall/sim<=2400; first retest corrected acceptance/latest configuration, offline then optimize candidates/standby/handover; sameScene4/speed/union95/T95 and preserve all history",
+  "max_attempts": 4,
+  "max_wall_seconds_including_startup": 2400,
+  "max_sim_seconds_including_startup": 2400,
+  "single_regression_first": false,
+  "single_control": "frozen successful single04; disabled-feature offline regression; no new single simulation",
+  "external_successful_single_reference": "/mnt/d/STGPlanner/benchmarks/results/exec_stg_scene4_20261102_04_single",
+  "dual_references": [
+    "/mnt/d/STGPlanner/benchmarks/results/dual_validate_scene4_20261102_01_dual",
+    "/mnt/d/STGPlanner/benchmarks/results/dual_validate_scene4_20261102_02_dual"
+  ],
+  "attempts": [
+    {
+      "index": 1,
+      "arm": "dual",
+      "trial": "region_followup_scene4_20261104_01_dual",
+      "state": "complete",
+      "unix": 1793784657.2433155,
+      "finish_reason": "Gazebo_non_ground_contact",
+      "runtime_wall_s": 338.9247616699431,
+      "T95_sim_s": null,
+      "area_m2": 2236.32
+    },
+    {
+      "index": 2,
+      "arm": "dual",
+      "trial": "region_followup_scene4_20261104_02_dual",
+      "state": "complete",
+      "unix": 1793786611.2477856,
+      "finish_reason": "diagnostic_abort",
+      "runtime_wall_s": 291.0719951299252,
+      "T95_sim_s": null,
+      "area_m2": 1194.4
+    },
+    {
+      "index": 3,
+      "arm": "dual",
+      "trial": "region_followup_scene4_20261104_03_dual",
+      "state": "complete",
+      "unix": 1793787153.3595538,
+      "finish_reason": "diagnostic_abort",
+      "runtime_wall_s": 462.40218148590066,
+      "T95_sim_s": null,
+      "area_m2": 1688.64
+    },
+    {
+      "index": 4,
+      "arm": "dual",
+      "trial": "region_followup_scene4_20261104_04_dual",
+      "state": "complete",
+      "unix": 1793787793.98362,
+      "finish_reason": "launch_exit:[('stack', 0)]",
+      "runtime_wall_s": 771.9590783050517,
+      "T95_sim_s": null,
+      "area_m2": 2389.76
+    }
+  ],
+  "offline_preflight_passed": true,
+  "new_attempts_blocked": true,
+  "next_stage_authorized": false,
+  "counts_include": [
+    "startup_failure",
+    "aborted",
+    "timeout"
+  ],
+  "last_preflight_path": "/mnt/d/STGPlanner/benchmarks/results/region_followup_scene4_20261104_04_dual/offline_preflight.json",
+  "status": "closed",
+  "closed_at": "2026-11-04T18:42:11.631607+08:00",
+  "close_reason": "4_of4_counted_no_new95_native_SIGSEGV_and_static_stalls",
+  "report": "D:\\STGPlanner\\codex\\outputs\\Scene4区域协同补验与效率优化报告.html"
+}

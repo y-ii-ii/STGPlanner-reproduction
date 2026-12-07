@@ -1,0 +1,65 @@
+{
+  "scope": "topology_wall_20261117",
+  "authority": "2026-11-17 latest user: offline near-wall goal/turn/tracking repair then max4 new Scene4 dual trials <=2400s each; compare original references, preserve all history, annotate/push code",
+  "max_attempts": 4,
+  "max_wall_seconds_including_startup": 2400,
+  "max_sim_seconds_including_startup": 2400,
+  "counts_include": [
+    "startup_failure",
+    "abort",
+    "timeout"
+  ],
+  "attempts": [
+    {
+      "index": 1,
+      "trial": "topology_wall_scene4_20261117_01_dual",
+      "state": "complete",
+      "unix": 1794893952.3979192,
+      "finish_reason": "diagnostic_abort",
+      "runtime_wall_s": 307.2413484610006,
+      "T95_wall_s": null,
+      "area_m2": 467.04
+    },
+    {
+      "index": 2,
+      "trial": "topology_wall_scene4_20261117_02_dual",
+      "state": "complete",
+      "unix": 1794894432.327905,
+      "finish_reason": "diagnostic_abort",
+      "runtime_wall_s": 679.3350990540057,
+      "T95_wall_s": null,
+      "area_m2": 955.36
+    },
+    {
+      "index": 3,
+      "trial": "topology_wall_scene4_20261117_03_dual",
+      "state": "complete",
+      "unix": 1794895882.3263316,
+      "finish_reason": "diagnostic_abort",
+      "runtime_wall_s": 559.2455841030023,
+      "T95_wall_s": null,
+      "area_m2": 376.8
+    },
+    {
+      "index": 4,
+      "trial": "topology_wall_scene4_20261117_04_dual",
+      "state": "complete",
+      "unix": 1794896742.3974106,
+      "finish_reason": "coverage_stagnation_240wall",
+      "runtime_wall_s": 484.158967513009,
+      "T95_wall_s": null,
+      "area_m2": 459.2
+    }
+  ],
+  "new_attempts_blocked": true,
+  "stage_closed": true,
+  "offline_preflight_passed": true,
+  "speed_m_s": 2.0,
+  "score_resolution_m": 0.4,
+  "range_m": 12.0,
+  "denominator_m2": 7790.0,
+  "threshold_m2": 7400.5,
+  "next_stage_authorized": false,
+  "closure_reason": "4/4 complete; no union95/T95. Final run stopped by coverage stagnation guard. No fifth run or further algorithm change in this scope.",
+  "closed_at": "2026-11-17T06:39:20.695937+00:00"
+}

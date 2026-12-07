@@ -1,0 +1,84 @@
+{
+  "state": "restored_verified_sources_no_new_run",
+  "date": "2026-11-05",
+  "profiles": {
+    "single04": {
+      "raw_result_path": "D:/STGPlanner/benchmarks/results/exec_stg_scene4_20261102_04_single",
+      "selected_code_path": "D:/STGPlanner/codex/worktrees/dual-jackal-s1/benchmarks/dual_robot_exec_repair",
+      "selected_wsl_code_path": "/mnt/d/STGPlanner/codex/worktrees/dual-jackal-s1/benchmarks/dual_robot_exec_repair",
+      "manifest_sha256": "84ac7f88149ca9b440c8a76a3645ffbc8ac8ce0d6343150936662a6d98291927",
+      "source_files_checked": 72,
+      "source_changed_since_success": [],
+      "executables": {
+        "planner": {
+          "path": "/opt/stgplanner/dual_robot_exec_repair_ws/devel/lib/planner/topo_planner_node",
+          "sha256": "c273b2bc7f99c9b8de2c50b0ea8cc462f6b44e5d687e3544db9be863dedae675"
+        },
+        "planner_library": {
+          "path": "/opt/stgplanner/dual_robot_exec_repair_ws/devel/lib/libtopo_planner.so",
+          "sha256": "b6e01f6365fcbb3cf100f8f855a450b2563d55547b3a848e9f0461c0df1aa182"
+        },
+        "score": {
+          "path": "/mnt/d/STGPlanner/codex/worktrees/dual-jackal-s1/benchmarks/dual_robot_exec_repair/bin/team_score",
+          "sha256": "6b5431d352e36d1c3cd99ea9a294a4bb387318aab603f6beeef52f1683915f40"
+        },
+        "score_library": {
+          "path": "/opt/stgplanner/catkin_ws/devel/lib/libtopo_planner.so",
+          "sha256": "a01e2935d854249ce47b4ff07a1847f1cdde313853b4183cc92371e76f8ce8b3"
+        },
+        "controller": {
+          "path": "/opt/stgplanner/catkin_ws/devel/lib/path_execution/path_execution_node",
+          "sha256": "b6378b8e36383fb1338751f116d933376616e0b8e3444b8363f83e70e6540e71"
+        }
+      },
+      "active_environment": "D:/STGPlanner/codex/baselines/scene4_success_20261105/single04.env.sh",
+      "active_wsl_environment": "/mnt/d/STGPlanner/codex/baselines/scene4_success_20261105/single04.env.sh"
+    },
+    "dual02": {
+      "raw_result_path": "D:/STGPlanner/benchmarks/results/dual_validate_scene4_20261102_02_dual",
+      "selected_code_path": "D:/STGPlanner/codex/worktrees/dual-jackal-s1/benchmarks/dual_robot_scene4_validation",
+      "selected_wsl_code_path": "/mnt/d/STGPlanner/codex/worktrees/dual-jackal-s1/benchmarks/dual_robot_scene4_validation",
+      "manifest_sha256": "7a3145c37a854384df14658891095e61060ed666ebd9c314924d8793c286a596",
+      "source_files_checked": 70,
+      "source_changed_since_success": [],
+      "executables": {
+        "planner": {
+          "path": "/opt/stgplanner/dual_robot_exec_repair_ws/devel/lib/planner/topo_planner_node",
+          "sha256": "c273b2bc7f99c9b8de2c50b0ea8cc462f6b44e5d687e3544db9be863dedae675"
+        },
+        "planner_library": {
+          "path": "/opt/stgplanner/dual_robot_exec_repair_ws/devel/lib/libtopo_planner.so",
+          "sha256": "b6e01f6365fcbb3cf100f8f855a450b2563d55547b3a848e9f0461c0df1aa182"
+        },
+        "score": {
+          "path": "/mnt/d/STGPlanner/codex/worktrees/dual-jackal-s1/benchmarks/dual_robot_scene4_validation/bin/team_score",
+          "sha256": "6b5431d352e36d1c3cd99ea9a294a4bb387318aab603f6beeef52f1683915f40"
+        },
+        "score_library": {
+          "path": "/opt/stgplanner/catkin_ws/devel/lib/libtopo_planner.so",
+          "sha256": "a01e2935d854249ce47b4ff07a1847f1cdde313853b4183cc92371e76f8ce8b3"
+        },
+        "controller": {
+          "path": "/opt/stgplanner/catkin_ws/devel/lib/path_execution/path_execution_node",
+          "sha256": "b6378b8e36383fb1338751f116d933376616e0b8e3444b8363f83e70e6540e71"
+        }
+      },
+      "active_environment": "D:/STGPlanner/codex/baselines/scene4_success_20261105/dual02.env.sh",
+      "active_wsl_environment": "/mnt/d/STGPlanner/codex/baselines/scene4_success_20261105/dual02.env.sh"
+    }
+  },
+  "canonical_single": "single04",
+  "canonical_dual": "dual02",
+  "planning_native_workspace": "/opt/stgplanner/dual_robot_exec_repair_ws",
+  "failed_candidates_not_selected": [
+    "dual_robot_region_opt",
+    "dual_robot_region_followup",
+    "dual_robot_runtime_repair",
+    "dual_robot_wall_recovery"
+  ],
+  "new_simulations_authorized": 0,
+  "new_simulations_started": 0,
+  "all_experiment_ledgers_remain_closed": true,
+  "warning": "Historical manifests and run.py ledgers are not new experiment authorization. New runs need a fresh finite authorization and new output directories.",
+  "restoration_evidence": "D:/STGPlanner/codex/outputs/scene4_success_restore_20261105"
+}

@@ -1,0 +1,71 @@
+{
+  "scope": "Scene4 native continuous team exploration and T95 comparison, perfect communication",
+  "owner_thread": "01a18661-03d1-7722-b65f-e6257e8ab382",
+  "max_attempts": 4,
+  "max_wall_seconds_including_startup": 2400,
+  "max_sim_seconds": 2400,
+  "arm_caps": {
+    "single": 1,
+    "dual": 3
+  },
+  "attempts": [
+    {
+      "index": 1,
+      "arm": "dual",
+      "trial": "native_team_scene4_20261029_01_dual",
+      "state": "complete",
+      "unix": 1793337403.5266094,
+      "finish_reason": "Gazebo_non_ground_contact",
+      "runtime_wall_s": 102.01714911300223,
+      "T95_sim_s": null,
+      "area_m2": 84.32000000000001,
+      "supervisor_wall_s_including_final_audit": 102.0556039570074
+    },
+    {
+      "index": 2,
+      "arm": "dual",
+      "trial": "native_team_scene4_20261029_02_dual",
+      "state": "complete",
+      "unix": 1793338410.6747024,
+      "finish_reason": "initialization_motion",
+      "runtime_wall_s": 132.24558140497538,
+      "T95_sim_s": null,
+      "area_m2": 75.52,
+      "supervisor_wall_s_including_final_audit": 132.32514015497873
+    },
+    {
+      "index": 3,
+      "arm": "dual",
+      "trial": "native_team_scene4_20261029_03_dual",
+      "state": "complete",
+      "unix": 1793339496.8268487,
+      "finish_reason": "no_coverage_progress_120_sim_s",
+      "runtime_wall_s": 1032.591886715003,
+      "T95_sim_s": null,
+      "area_m2": 4361.76,
+      "supervisor_wall_s_including_final_audit": 1032.6242876570032
+    },
+    {
+      "index": 4,
+      "arm": "single",
+      "trial": "native_team_scene4_20261029_04_single",
+      "state": "complete",
+      "unix": 1793340680.8107045,
+      "finish_reason": "no_coverage_progress_120_sim_s",
+      "runtime_wall_s": 960.5321301269869,
+      "T95_sim_s": null,
+      "area_m2": 5563.04,
+      "supervisor_wall_s_including_final_audit": 966.6136129219958
+    }
+  ],
+  "new_attempts_blocked": true,
+  "offline_preflight_passed": true,
+  "next_stage_authorized": false,
+  "user_authorization": "最多4次，每次≤2400秒：单机1次、双机3次（先检查新闭环，再验证95%）",
+  "counts_start_failure_and_abort": true,
+  "last_preflight_path": "/mnt/d/STGPlanner/benchmarks/results/native_team_scene4_20261029_04_single/offline_preflight.json",
+  "closed_at": "2026-10-30T14:33:27.344232+08:00",
+  "all_attempts_complete": true,
+  "performance_goal_achieved": false,
+  "closure_reason": "4/4 finite scope complete; neither final matched arm reached95; no further simulation/replay or algorithm changes"
+}

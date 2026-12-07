@@ -1,0 +1,40 @@
+{
+  "scope": "S4 supplemental C0 and C1 acceptance only",
+  "owner_thread": "01a18661-03d1-7722-b65f-e6257e8ab382",
+  "user_authorization": "先补齐S4剩余验收，使用修复后的配置新增最多2次试验，分别复测C0正常通信和C1受限通信，每次不超过600秒。保留原单机基线及全部S1、S2、S3、S4结果，完成后汇报，暂不进入下一阶段。",
+  "max_attempts": 2,
+  "max_sim_seconds": 600,
+  "max_wall_seconds_including_startup": 600,
+  "attempts": [
+    {
+      "index": 1,
+      "case": "C0_normal",
+      "trial": "dual_stgp_20261029_s4_acceptance_05",
+      "reserved_unix": 1793284720.9499967,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S4_case",
+      "runtime_wall_s": 118.31282765400829,
+      "sim_elapsed_s": 79.365
+    },
+    {
+      "index": 2,
+      "case": "C1_limited",
+      "trial": "dual_stgp_20261029_s4_acceptance_06",
+      "reserved_unix": 1793284910.666317,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S4_case",
+      "runtime_wall_s": 112.67483451700537,
+      "sim_elapsed_s": 80.116
+    }
+  ],
+  "offline_preflight_passed": true,
+  "new_attempts_blocked": true,
+  "next_stage_authorized": false,
+  "case_order": [
+    "C0_normal",
+    "C1_limited"
+  ],
+  "offline_preflight_sha256": "b3044c78a2aaa0bb9297e3bf95b38bf2a67c74557bd3974db3db4fdfd48e4606"
+}

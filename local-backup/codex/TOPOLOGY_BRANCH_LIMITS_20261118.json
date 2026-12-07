@@ -1,0 +1,66 @@
+{
+  "scope": "topology_branch_20261118",
+  "authority": "New explicit authorization for offline branch selection, task continuity and local progress repairs. At most four new Scene4 trials, individually at most 2400 seconds including startup/cleanup.",
+  "max_attempts": 4,
+  "max_wall_seconds_including_startup": 2400,
+  "max_sim_seconds_including_startup": 2400,
+  "counts_include": [
+    "startup_failure",
+    "abort",
+    "timeout",
+    "crash"
+  ],
+  "attempts": [
+    {
+      "index": 1,
+      "trial": "topology_branch_scene4_20261118_01_dual",
+      "state": "complete",
+      "unix": 1795067756.5596592,
+      "finish_reason": "coverage_stagnation_240wall",
+      "runtime_wall_s": 814.0704384340206,
+      "T95_wall_s": null,
+      "area_m2": 761.76
+    },
+    {
+      "index": 2,
+      "trial": "topology_branch_scene4_20261118_02_dual",
+      "state": "complete",
+      "unix": 1795068819.3576863,
+      "finish_reason": "diagnostic_abort",
+      "runtime_wall_s": 393.87755368999206,
+      "T95_wall_s": null,
+      "area_m2": 375.84000000000003
+    },
+    {
+      "index": 3,
+      "trial": "topology_branch_scene4_20261118_03_dual",
+      "state": "complete",
+      "unix": 1795069482.8831334,
+      "finish_reason": "coverage_stagnation_240wall",
+      "runtime_wall_s": 1748.5363201349974,
+      "T95_wall_s": null,
+      "area_m2": 1917.6000000000001
+    },
+    {
+      "index": 4,
+      "trial": "topology_branch_scene4_20261118_04_dual",
+      "state": "complete",
+      "unix": 1795071388.256527,
+      "finish_reason": "native_process_exit:[559]",
+      "runtime_wall_s": 393.7041511829593,
+      "T95_wall_s": null,
+      "area_m2": 953.12
+    }
+  ],
+  "new_attempts_blocked": true,
+  "stage_closed": true,
+  "offline_preflight_passed": true,
+  "speed_m_s": 2.0,
+  "normal_max_yaw_rate_rad_s": 1.0471975511965976,
+  "score_resolution_m": 0.4,
+  "range_m": 12.0,
+  "denominator_m2": 7790.0,
+  "threshold_m2": 7400.5,
+  "next_stage_authorized": false,
+  "closed_at": "2026-11-19T07:05:10.259101+00:00"
+}

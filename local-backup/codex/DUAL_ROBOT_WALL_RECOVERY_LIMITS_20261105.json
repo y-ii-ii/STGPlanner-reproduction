@@ -1,0 +1,73 @@
+{
+  "scope": "dual_robot_wall_recovery",
+  "authority": "2026-11-05 NEW explicit user authorization: offline fix near-wall repeated small rotations, physical-stall recovery entry and contact; then dual Scene4 union95/T95 vs frozen single04 and Old dual02; max4 each totalwall/sim<=2400 including failures/aborts",
+  "max_attempts": 4,
+  "max_wall_seconds_including_startup": 2400,
+  "max_sim_seconds_including_startup": 2400,
+  "single_regression_first": false,
+  "single_control": "frozen successful single04; disabled-feature offline regression; no new single simulation",
+  "external_successful_single_reference": "/mnt/d/STGPlanner/benchmarks/results/exec_stg_scene4_20261102_04_single",
+  "dual_references": [
+    "/mnt/d/STGPlanner/benchmarks/results/dual_validate_scene4_20261102_01_dual",
+    "/mnt/d/STGPlanner/benchmarks/results/dual_validate_scene4_20261102_02_dual"
+  ],
+  "attempts": [
+    {
+      "index": 1,
+      "arm": "dual",
+      "trial": "wall_recovery_scene4_20261105_01_dual",
+      "state": "complete",
+      "unix": 1793859994.8296149,
+      "finish_reason": "command_gate_heartbeat_lost",
+      "runtime_wall_s": 194.2325960190501,
+      "T95_sim_s": null,
+      "area_m2": 220.8
+    },
+    {
+      "index": 2,
+      "arm": "dual",
+      "trial": "wall_recovery_scene4_20261105_02_dual",
+      "state": "complete",
+      "unix": 1793860732.9555042,
+      "finish_reason": "native_execution_grid_unavailable_or_stalled",
+      "runtime_wall_s": 119.04578879498877,
+      "T95_sim_s": null,
+      "area_m2": 78.24
+    },
+    {
+      "index": 3,
+      "arm": "dual",
+      "trial": "wall_recovery_scene4_20261105_03_dual",
+      "state": "complete",
+      "unix": 1793861816.7595882,
+      "finish_reason": "runtime_isolation_or_pose_acceptance_failed",
+      "runtime_wall_s": 95.97037692100275,
+      "T95_sim_s": null,
+      "area_m2": 76.96000000000001
+    },
+    {
+      "index": 4,
+      "arm": "dual",
+      "trial": "wall_recovery_scene4_20261105_04_dual",
+      "state": "complete",
+      "unix": 1793862381.1899033,
+      "finish_reason": "independent_physical_observer_stale",
+      "runtime_wall_s": 43.97020558291115,
+      "T95_sim_s": null,
+      "area_m2": 0.0
+    }
+  ],
+  "offline_preflight_passed": true,
+  "new_attempts_blocked": true,
+  "next_stage_authorized": false,
+  "counts_include": [
+    "startup_failure",
+    "aborted",
+    "timeout"
+  ],
+  "last_preflight_path": "/mnt/d/STGPlanner/benchmarks/results/wall_recovery_scene4_20261105_04_dual/offline_preflight.json",
+  "status": "closed",
+  "objective_met": false,
+  "completed_at": "2026-11-05T15:12:41.878023+08:00",
+  "completion_path": "D:/STGPlanner/codex/SCENE4_WALL_RECOVERY_COMPLETION_20261105.json"
+}

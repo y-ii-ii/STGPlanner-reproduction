@@ -1,0 +1,43 @@
+{
+  "scope": "S1 repaired-configuration supplemental acceptance only",
+  "set_by": "explicit_user_request_2026-10-29_supplemental_two_attempts",
+  "user_authorization": "先补齐S1剩余验收，使用修复后的配置，新增最多2次试验，分别做独立单机回归和双机静止检查，每次不超过180秒。保留之前4次结果和原单机基线，完成后汇报，暂不进入S2。",
+  "owner_thread": "01a18661-03d1-7722-b65f-e6257e8ab382",
+  "max_attempts": 2,
+  "max_sim_seconds": 180,
+  "max_wall_seconds_including_startup": 180,
+  "attempts": [
+    {
+      "index": 1,
+      "case": "independent_single_regression",
+      "trial": "dual_stgp_20261029_s1_acceptance_05",
+      "reserved_unix": 1793260613.579439,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S1_case",
+      "runtime_wall_s": 66.0111178560037,
+      "sim_elapsed_s": 36.318999999999505
+    },
+    {
+      "index": 2,
+      "case": "dual_stationary",
+      "trial": "dual_stgp_20261029_s1_acceptance_06",
+      "reserved_unix": 1793260717.8022943,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S1_case",
+      "runtime_wall_s": 71.97070104299928,
+      "sim_elapsed_s": 41.10599999999977
+    }
+  ],
+  "case_order": [
+    "independent_single_regression",
+    "dual_stationary"
+  ],
+  "next_stage_authorized": false,
+  "previous_four_attempt_ledger_unchanged": "/mnt/d/STGPlanner/codex/DUAL_ROBOT_S1_LIMITS.json",
+  "new_attempts_blocked": true,
+  "stage_state": "closed_at_user_cap",
+  "acceptance_items_complete": true,
+  "closed_unix": 1793260847.401105
+}

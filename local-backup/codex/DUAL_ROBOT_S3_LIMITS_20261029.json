@@ -1,0 +1,88 @@
+{
+  "scope": "S3 two-branch task allocation, path execution and safe yielding only",
+  "owner_thread": "01a18661-03d1-7722-b65f-e6257e8ab382",
+  "user_authorization": "按报告进入S3，先在简单双分支场景验证双机器人任务分配、路径执行和安全避让。最多新增6次试验，每次不超过600秒，保留原单机基线及全部S1、S2结果，完成后汇报，暂不进入S4。",
+  "max_attempts": 6,
+  "max_sim_seconds": 600,
+  "max_wall_seconds_including_startup": 600,
+  "attempts": [
+    {
+      "index": 1,
+      "case": "static_nominal",
+      "trial": "dual_stgp_20261029_s3_01",
+      "reserved_unix": 1793264576.972167,
+      "state": "complete",
+      "passed": false,
+      "finish_reason": "failed_S3_case",
+      "runtime_wall_s": 77.46871354000177,
+      "sim_elapsed_s": 48.43
+    },
+    {
+      "index": 2,
+      "case": "static_swapped",
+      "trial": "dual_stgp_20261029_s3_02",
+      "reserved_unix": 1793264738.1191616,
+      "state": "complete",
+      "passed": false,
+      "finish_reason": "failed_S3_case",
+      "runtime_wall_s": 112.73805087299843,
+      "sim_elapsed_s": 80.178
+    },
+    {
+      "index": 3,
+      "case": "p0_nominal",
+      "trial": "dual_stgp_20261029_s3_03",
+      "reserved_unix": 1793265207.0539935,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S3_case",
+      "runtime_wall_s": 111.78403309099667,
+      "sim_elapsed_s": 77.767
+    },
+    {
+      "index": 4,
+      "case": "p0_swapped_handoff",
+      "trial": "dual_stgp_20261029_s3_04",
+      "reserved_unix": 1793265400.841703,
+      "state": "complete",
+      "passed": false,
+      "finish_reason": "failed_S3_case",
+      "runtime_wall_s": 141.05203366999922,
+      "sim_elapsed_s": 108.992
+    },
+    {
+      "index": 5,
+      "case": "directed_encounter",
+      "trial": "dual_stgp_20261029_s3_05",
+      "reserved_unix": 1793265718.854676,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S3_case",
+      "runtime_wall_s": 132.72251386501011,
+      "sim_elapsed_s": 100.608
+    },
+    {
+      "index": 6,
+      "case": "narrow_passage_token",
+      "trial": "dual_stgp_20261029_s3_06",
+      "reserved_unix": 1793265951.7668931,
+      "state": "complete",
+      "passed": false,
+      "finish_reason": "failed_S3_case",
+      "runtime_wall_s": 64.8694504229934,
+      "sim_elapsed_s": 36.28
+    }
+  ],
+  "new_attempts_blocked": true,
+  "next_stage_authorized": false,
+  "case_order": [
+    "static_nominal",
+    "static_swapped",
+    "p0_nominal",
+    "p0_swapped_handoff",
+    "directed_encounter",
+    "narrow_passage_token"
+  ],
+  "closed_reason": "Six S3 attempts consumed; no retry or S4",
+  "closed_unix": 1793266267.7110713
+}

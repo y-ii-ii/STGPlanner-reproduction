@@ -1,0 +1,66 @@
+{
+  "scope": "STGPlanner Jackal S1 isolation only",
+  "set_by": "explicit_user_request_2026-10-29",
+  "owner_thread": "01a18661-03d1-7722-b65f-e6257e8ab382",
+  "max_attempts": 4,
+  "max_sim_seconds": 180,
+  "max_wall_seconds_including_startup": 180,
+  "next_stage_authorized": false,
+  "attempts": [
+    {
+      "index": 1,
+      "case": "single_regression",
+      "trial": "dual_stgp_20261029_s1_01",
+      "reserved_unix": 1793259087.478396,
+      "state": "complete",
+      "passed": false,
+      "finish_reason": "failed_S1_case",
+      "runtime_wall_s": 29.66458785699797,
+      "sim_elapsed_s": 0.010000000000218279,
+      "measurement_note": "Stored sim_elapsed_s is only first-model-to-failure interval, not total runtime. Original absolute-clock check was invalid; see outputs/dual_robot_s1_20261029/trial01_clock_audit.json. Failed attempt remains counted."
+    },
+    {
+      "index": 2,
+      "case": "dual_stationary",
+      "trial": "dual_stgp_20261029_s1_02",
+      "reserved_unix": 1793259226.943177,
+      "state": "complete",
+      "passed": false,
+      "finish_reason": "failed_S1_case",
+      "runtime_wall_s": 53.711350396013586,
+      "sim_elapsed_s": 24.027000000000044
+    },
+    {
+      "index": 3,
+      "case": "robot_1_only",
+      "trial": "dual_stgp_20261029_s1_03",
+      "reserved_unix": 1793259367.944654,
+      "state": "complete",
+      "passed": false,
+      "finish_reason": "failed_S1_case",
+      "runtime_wall_s": 52.90474340999208,
+      "sim_elapsed_s": 23.35900000000038
+    },
+    {
+      "index": 4,
+      "case": "robot_2_only_team_stop",
+      "trial": "dual_stgp_20261029_s1_04",
+      "reserved_unix": 1793259626.6158264,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S1_case",
+      "runtime_wall_s": 79.95382447700831,
+      "sim_elapsed_s": 46.064000000000306
+    }
+  ],
+  "case_order": [
+    "single_regression",
+    "dual_stationary",
+    "robot_1_only",
+    "robot_2_only_team_stop"
+  ],
+  "note": "Every fresh simulator launch attempt consumes one slot, including failures and aborts. No S2 or GBP2 experiments.",
+  "new_attempts_blocked": true,
+  "stage_state": "closed_at_user_cap",
+  "closed_unix": 1793260080.4370632
+}

@@ -44,3 +44,6 @@
 
 /evidence/gbp2-optimization-20261028/** -text
 /evidence/gbp2-optimization-20261028/** whitespace=-blank-at-eol,-blank-at-eof
+
+# Preserve the exported WSL source bytes for checksum verification.
+/local-backup/native/** -text

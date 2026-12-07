@@ -1,0 +1,72 @@
+{
+  "scope": "dual_robot_stg_restore",
+  "authorized_at": "2026-10-30",
+  "max_attempts": 4,
+  "max_wall_seconds_including_startup": 2400,
+  "max_sim_seconds_including_startup": 2400,
+  "single_regression_first": true,
+  "attempts": [
+    {
+      "index": 1,
+      "arm": "single",
+      "trial": "restore_stg_scene4_20261030_01_single",
+      "state": "complete",
+      "unix": 1793353097.6716995,
+      "finish_reason": "coverage_threshold",
+      "runtime_wall_s": 888.4653422360134,
+      "T95_sim_s": 777.8209999999999,
+      "area_m2": 7402.72
+    },
+    {
+      "index": 2,
+      "arm": "single",
+      "trial": "restore_stg_scene4_20261030_02_single",
+      "state": "complete",
+      "unix": 1793354156.0102158,
+      "finish_reason": "coverage_threshold",
+      "runtime_wall_s": 851.0097327629919,
+      "T95_sim_s": 749.8799999999992,
+      "area_m2": 7401.92
+    },
+    {
+      "index": 3,
+      "arm": "dual",
+      "trial": "restore_stg_scene4_20261030_03_dual",
+      "state": "complete",
+      "unix": 1793355105.4426646,
+      "finish_reason": null,
+      "runtime_wall_s": 573.9052690519893,
+      "T95_sim_s": null,
+      "area_m2": 2883.84,
+      "intervention_evidence": "/mnt/d/STGPlanner/codex/outputs/dual_robot_stg_restore_20261030/trial_03_intervention.json",
+      "interpreted_outcome": "agent_diagnostic_abort_not_T95_success_raw_finish_reason_null_preserved"
+    },
+    {
+      "index": 4,
+      "arm": "dual",
+      "trial": "restore_stg_scene4_20261030_04_dual",
+      "state": "complete",
+      "unix": 1793356676.3779838,
+      "finish_reason": null,
+      "runtime_wall_s": 1375.680496099987,
+      "T95_sim_s": null,
+      "area_m2": 5781.28,
+      "intervention_evidence": "/mnt/d/STGPlanner/codex/outputs/dual_robot_stg_restore_20261030/trial_04_intervention.json",
+      "interpreted_outcome": "agent_diagnostic_abort_not_T95_success_raw_finish_reason_null_preserved"
+    }
+  ],
+  "offline_preflight_passed": true,
+  "new_attempts_blocked": true,
+  "next_stage_authorized": false,
+  "counts_include": [
+    "startup_failure",
+    "aborted",
+    "timeout"
+  ],
+  "authority": "Human selected maximum4 each<=2400s, single regression before dual, in current thread",
+  "last_preflight_path": "/mnt/d/STGPlanner/benchmarks/results/restore_stg_scene4_20261030_04_dual/offline_preflight.json",
+  "schedule_note": "1/2single passed95;3task-only shared pilot diagnostic abort at37.0198%, noT95, raw unchanged. Final4 tests dual-only source-separated native map sync. Candidate library differs, inactive single execution contract32/32passed; no extra single run. Still max4.",
+  "scope_closed": true,
+  "close_reason": "4_of4_complete_no_fifth_trial_no_native_replay_or_algorithm_changes",
+  "closed_at": "2026-10-30T19:04:01.748545+08:00"
+}

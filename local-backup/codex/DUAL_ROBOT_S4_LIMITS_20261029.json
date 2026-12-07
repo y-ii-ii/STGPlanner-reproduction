@@ -1,0 +1,76 @@
+{
+  "scope": "S4 application-layer team communication, map recovery and task ownership only",
+  "owner_thread": "01a18661-03d1-7722-b65f-e6257e8ab382",
+  "user_authorization": "按报告进入S4，先验证受限通信、断联恢复后的地图同步和任务归属一致性。最多新增4次试验，每次不超过600秒，保留原单机基线及全部S1、S2、S3结果，完成后汇报，暂不进入下一阶段。",
+  "max_attempts": 4,
+  "max_sim_seconds": 600,
+  "max_wall_seconds_including_startup": 600,
+  "attempts": [
+    {
+      "index": 1,
+      "case": "C0_normal",
+      "trial": "dual_stgp_20261029_s4_01",
+      "reserved_unix": 1793282555.1442747,
+      "state": "complete",
+      "passed": false,
+      "finish_reason": "failed_S4_case",
+      "runtime_wall_s": 111.77119401599339,
+      "sim_elapsed_s": 80.435
+    },
+    {
+      "index": 2,
+      "case": "C1_limited",
+      "trial": "dual_stgp_20261029_s4_02",
+      "reserved_unix": 1793282837.557547,
+      "state": "complete",
+      "passed": false,
+      "finish_reason": "failed_S4_case",
+      "runtime_wall_s": 177.9151725970005,
+      "sim_elapsed_s": 145.359
+    },
+    {
+      "index": 3,
+      "case": "C2_range_reunion",
+      "trial": "dual_stgp_20261029_s4_03",
+      "reserved_unix": 1793283560.3678203,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S4_case",
+      "runtime_wall_s": 122.56374690899975,
+      "sim_elapsed_s": 89.383
+    },
+    {
+      "index": 4,
+      "case": "C3_blackout_30s",
+      "trial": "dual_stgp_20261029_s4_04",
+      "reserved_unix": 1793283777.577365,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S4_case",
+      "runtime_wall_s": 153.3532896550023,
+      "sim_elapsed_s": 120.038
+    }
+  ],
+  "offline_preflight_passed": true,
+  "new_attempts_blocked": true,
+  "next_stage_authorized": false,
+  "case_order": [
+    "C0_normal",
+    "C1_limited",
+    "C2_range_reunion",
+    "C3_blackout_30s"
+  ],
+  "offline_preflight_sha256": "6418f025d31be4e25aa0aeb087ea7df9f4ddb8fb20f90ddcfd57900477140fc2",
+  "offline_preflight_history": [
+    {
+      "reason": "C0 post-map monitor name collision; trial remains failed",
+      "sha256": "cb170b093a2da8f463fe9f5da62d94329a52f66aa126fa1afb1ad45d9161e226",
+      "file": "offline_preflight_before_C0_monitor_fix.json"
+    },
+    {
+      "reason": "C1 chunk retransmission backlog; original failed trial retained",
+      "sha256": "ad9e87f8079fbf1d741e4103052ccf45210c4b9c2b3d3f4a63979ac2e6e2b7a8",
+      "file": "offline_preflight_before_C1_flow_fix.json"
+    }
+  ]
+}

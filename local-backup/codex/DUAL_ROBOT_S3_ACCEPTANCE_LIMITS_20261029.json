@@ -1,0 +1,64 @@
+{
+  "scope": "S3 supplemental acceptance only",
+  "owner_thread": "01a18661-03d1-7722-b65f-e6257e8ab382",
+  "user_authorization": "先补齐S3剩余验收，先离线定位并修复窄道地图断连和执行停滞，再使用修复配置新增最多4次试验：静态分区2次、互换起点交接1次、窄道通行1次，每次不超过600秒。保留原单机基线及全部S1、S2、S3结果，完成后汇报，暂不进入S4。",
+  "max_attempts": 4,
+  "max_sim_seconds": 600,
+  "max_wall_seconds_including_startup": 600,
+  "attempts": [
+    {
+      "index": 1,
+      "case": "static_nominal",
+      "trial": "dual_stgp_20261029_s3_acceptance_07",
+      "reserved_unix": 1793279919.4678478,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S3_case",
+      "runtime_wall_s": 107.55980274399917,
+      "sim_elapsed_s": 75.37
+    },
+    {
+      "index": 2,
+      "case": "static_swapped",
+      "trial": "dual_stgp_20261029_s3_acceptance_08",
+      "reserved_unix": 1793280075.030724,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S3_case",
+      "runtime_wall_s": 114.6978993560042,
+      "sim_elapsed_s": 86.889
+    },
+    {
+      "index": 3,
+      "case": "swapped_active_handoff",
+      "trial": "dual_stgp_20261029_s3_acceptance_09",
+      "reserved_unix": 1793280280.5762575,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S3_case",
+      "runtime_wall_s": 118.54105960400193,
+      "sim_elapsed_s": 88.981
+    },
+    {
+      "index": 4,
+      "case": "narrow_passage",
+      "trial": "dual_stgp_20261029_s3_acceptance_10",
+      "reserved_unix": 1793280444.7456636,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S3_case",
+      "runtime_wall_s": 126.75430253699597,
+      "sim_elapsed_s": 97.58
+    }
+  ],
+  "new_attempts_blocked": true,
+  "next_stage_authorized": false,
+  "offline_preflight_passed": true,
+  "case_order": [
+    "static_nominal",
+    "static_swapped",
+    "swapped_active_handoff",
+    "narrow_passage"
+  ],
+  "offline_preflight_sha256": "5f44897d1c4826c3d3370f1cbc9975153dbb02245cee004734475900e10adec6"
+}

@@ -1,0 +1,47 @@
+{
+  "scope": "dual_robot_scene4_validation",
+  "authority": "2026-11-02 human explicitly authorizes max4 NEW dual trials each total wall/sim<=2400s; offline stagnation/traffic checks first; frozen successful execution-repair trial04 single as reference; sameScene4/speed/union scoring; keep all history",
+  "max_attempts": 4,
+  "max_wall_seconds_including_startup": 2400,
+  "max_sim_seconds_including_startup": 2400,
+  "single_regression_first": true,
+  "external_successful_single_reference": "/mnt/d/STGPlanner/benchmarks/results/exec_stg_scene4_20261102_04_single",
+  "attempts": [
+    {
+      "index": 1,
+      "arm": "dual",
+      "trial": "dual_validate_scene4_20261102_01_dual",
+      "state": "complete",
+      "unix": 1793628979.502853,
+      "finish_reason": "coverage_threshold",
+      "runtime_wall_s": 1139.8472392350086,
+      "T95_sim_s": 734.0400000000009,
+      "area_m2": 7404.0
+    },
+    {
+      "index": 2,
+      "arm": "dual",
+      "trial": "dual_validate_scene4_20261102_02_dual",
+      "state": "complete",
+      "unix": 1793630753.5221937,
+      "finish_reason": "coverage_threshold",
+      "runtime_wall_s": 1069.6682286349824,
+      "T95_sim_s": 701.0469999999987,
+      "area_m2": 7440.64
+    }
+  ],
+  "offline_preflight_passed": true,
+  "new_attempts_blocked": true,
+  "next_stage_authorized": false,
+  "counts_include": [
+    "startup_failure",
+    "aborted",
+    "timeout"
+  ],
+  "last_preflight_path": "/mnt/d/STGPlanner/benchmarks/results/dual_validate_scene4_20261102_02_dual/offline_preflight.json",
+  "stage_closed": true,
+  "unused_attempt_budget": 2,
+  "closure_reason": "Two same-configuration dual trials reached union95 and passed all24 audits; validation complete, no automatic use of remaining budget.",
+  "closed_at": "2026-11-02T23:15:14.451930+08:00",
+  "completion_report": "D:/STGPlanner/codex/outputs/Scene4双机并集95与T95验证报告.html"
+}

@@ -1,0 +1,67 @@
+{
+  "scope": "topology_liveness_20261117",
+  "authority": "Latest explicit user: offline cross-task redispatch, graph backlog and native SIGSEGV repairs, then max4 NEW Scene4 dual attempts <=2400s each including startup/cleanup/failure; preserve history, annotate, push GitHub.",
+  "max_attempts": 4,
+  "max_wall_seconds_including_startup": 2400,
+  "max_sim_seconds_including_startup": 2400,
+  "counts_include": [
+    "startup_failure",
+    "abort",
+    "timeout",
+    "crash"
+  ],
+  "attempts": [
+    {
+      "index": 1,
+      "trial": "topology_liveness_scene4_20261117_01_dual",
+      "state": "complete",
+      "unix": 1794922843.3082795,
+      "finish_reason": "diagnostic_abort",
+      "runtime_wall_s": 558.0038745140191,
+      "T95_wall_s": null,
+      "area_m2": 143.52
+    },
+    {
+      "index": 2,
+      "trial": "topology_liveness_scene4_20261117_02_dual",
+      "state": "complete",
+      "unix": 1794924024.6625383,
+      "finish_reason": "diagnostic_abort",
+      "runtime_wall_s": 708.8384690370003,
+      "T95_wall_s": null,
+      "area_m2": 775.2
+    },
+    {
+      "index": 3,
+      "trial": "topology_liveness_scene4_20261117_03_dual",
+      "state": "complete",
+      "unix": 1794924931.386231,
+      "finish_reason": "coverage_stagnation_240wall",
+      "runtime_wall_s": 562.9043432089966,
+      "T95_wall_s": null,
+      "area_m2": 257.12
+    },
+    {
+      "index": 4,
+      "trial": "topology_liveness_scene4_20261117_04_dual",
+      "state": "complete",
+      "unix": 1794978338.2618077,
+      "finish_reason": "wall_limit_including_startup",
+      "runtime_wall_s": 2311.0666993280174,
+      "T95_wall_s": null,
+      "area_m2": 2297.12
+    }
+  ],
+  "new_attempts_blocked": true,
+  "stage_closed": true,
+  "offline_preflight_passed": true,
+  "speed_m_s": 2.0,
+  "normal_max_yaw_rate_rad_s": 1.0471975511965976,
+  "score_resolution_m": 0.4,
+  "range_m": 12.0,
+  "denominator_m2": 7790.0,
+  "threshold_m2": 7400.5,
+  "next_stage_authorized": false,
+  "closure_reason": "Finite scope complete; only evidence/report/preservation work remains. No new simulation, native replay or algorithm changes without new finite authorization.",
+  "closed_at": "2026-11-18T05:46:07.800080+00:00"
+}

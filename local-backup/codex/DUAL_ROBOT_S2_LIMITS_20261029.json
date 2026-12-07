@@ -1,0 +1,64 @@
+{
+  "scope": "S2 mapping, known-pose stitching, coverage union only",
+  "owner_thread": "01a18661-03d1-7722-b65f-e6257e8ab382",
+  "user_authorization": "按报告进入S2，先完成离线合成检查，再验证双机建图、地图拼接和覆盖并集计分。最多新增4次试验，每次不超过240秒，保留原单机基线和全部S1结果，完成后汇报，暂不进入S3。",
+  "max_attempts": 4,
+  "max_sim_seconds": 240,
+  "max_wall_seconds_including_startup": 240,
+  "attempts": [
+    {
+      "index": 1,
+      "case": "dual_static_overlap",
+      "trial": "dual_stgp_20261029_s2_01",
+      "reserved_unix": 1793262300.5780778,
+      "state": "complete",
+      "passed": false,
+      "finish_reason": "completed_S2_case",
+      "runtime_wall_s": 87.54769979599223,
+      "sim_elapsed_s": 55.004000000000815
+    },
+    {
+      "index": 2,
+      "case": "live_snapshot_idempotence",
+      "trial": "dual_stgp_20261029_s2_02",
+      "reserved_unix": 1793262552.5064363,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S2_case",
+      "runtime_wall_s": 88.17116992399679,
+      "sim_elapsed_s": 55.03299999999945
+    },
+    {
+      "index": 3,
+      "case": "known_yaw90_stitch",
+      "trial": "dual_stgp_20261029_s2_03",
+      "reserved_unix": 1793262717.0365853,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S2_case",
+      "runtime_wall_s": 87.15859468298731,
+      "sim_elapsed_s": 55.094999999999345
+    },
+    {
+      "index": 4,
+      "case": "controlled_motion_peer_mask",
+      "trial": "dual_stgp_20261029_s2_04",
+      "reserved_unix": 1793262893.7034528,
+      "state": "complete",
+      "passed": true,
+      "finish_reason": "completed_S2_case",
+      "runtime_wall_s": 92.90879244401003,
+      "sim_elapsed_s": 55.975000000000364
+    }
+  ],
+  "new_attempts_blocked": true,
+  "next_stage_authorized": false,
+  "case_order": [
+    "dual_static_overlap",
+    "live_snapshot_idempotence",
+    "known_yaw90_stitch",
+    "controlled_motion_peer_mask"
+  ],
+  "closed_reason": "Four authorized S2 attempts consumed; no retries or S3",
+  "closed_unix": 1793263121.224906
+}

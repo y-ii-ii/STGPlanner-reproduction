@@ -1,0 +1,67 @@
+{
+  "scope": "dual_robot_exec_repair",
+  "authorized_date": "2026-11-02",
+  "authority": "Current human request: offline near-wall endpoint, stagnation feedback, yielding/unlock repair; max4 new attempts, each<=2400s, sameScene4/speed/public union95/T95; keep all baselines/history",
+  "max_attempts": 4,
+  "max_wall_seconds_including_startup": 2400,
+  "max_sim_seconds_including_startup": 2400,
+  "single_regression_first": true,
+  "attempts": [
+    {
+      "index": 1,
+      "arm": "single",
+      "trial": "exec_stg_scene4_20261102_01_single",
+      "state": "complete",
+      "unix": 1793607988.6409626,
+      "finish_reason": "Gazebo_non_ground_contact",
+      "runtime_wall_s": 761.2313729450107,
+      "T95_sim_s": null,
+      "area_m2": 5596.0
+    },
+    {
+      "index": 2,
+      "arm": "single",
+      "trial": "exec_stg_scene4_20261102_02_single",
+      "state": "complete",
+      "unix": 1793608938.0814278,
+      "finish_reason": "initialization_failed",
+      "runtime_wall_s": 80.33408235001843,
+      "T95_sim_s": null,
+      "area_m2": 84.48
+    },
+    {
+      "index": 3,
+      "arm": "single",
+      "trial": "exec_stg_scene4_20261102_03_single",
+      "state": "complete",
+      "unix": 1793609280.1064944,
+      "finish_reason": "initialization_failed",
+      "runtime_wall_s": 81.26191119797295,
+      "T95_sim_s": null,
+      "area_m2": 84.8
+    },
+    {
+      "index": 4,
+      "arm": "single",
+      "trial": "exec_stg_scene4_20261102_04_single",
+      "state": "complete",
+      "unix": 1793609711.35826,
+      "finish_reason": "coverage_threshold",
+      "runtime_wall_s": 927.2851410830044,
+      "T95_sim_s": 805.116,
+      "area_m2": 7404.64
+    }
+  ],
+  "offline_preflight_passed": true,
+  "new_attempts_blocked": true,
+  "next_stage_authorized": false,
+  "counts_include": [
+    "startup_failure",
+    "aborted",
+    "timeout"
+  ],
+  "last_preflight_path": "/mnt/d/STGPlanner/benchmarks/results/exec_stg_scene4_20261102_04_single/offline_preflight.json",
+  "stage_closed": true,
+  "closed_at": "2026-11-02T17:15:15.900045+08:00",
+  "closure_reason": "4/4 attempts consumed; 04 single95 passed, no new dual trial, paired T95 objective not achieved"
+}

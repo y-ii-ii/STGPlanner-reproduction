@@ -1,0 +1,66 @@
+{
+  "scope": "topology_parallel_20261118",
+  "authority": "New explicit authorization: offline traffic yielding, assignment-stop and local planner repairs. Up to 4 new Scene4 dual trials, wall/sim <=2400s including startup/cleanup.",
+  "max_attempts": 4,
+  "max_wall_seconds_including_startup": 2400,
+  "max_sim_seconds_including_startup": 2400,
+  "counts_include": [
+    "startup_failure",
+    "abort",
+    "timeout",
+    "crash"
+  ],
+  "attempts": [
+    {
+      "index": 1,
+      "trial": "topology_parallel_scene4_20261118_01_dual",
+      "state": "complete",
+      "unix": 1794996880.8235774,
+      "finish_reason": "diagnostic_abort",
+      "runtime_wall_s": 1090.509038115997,
+      "T95_wall_s": null,
+      "area_m2": 780.96
+    },
+    {
+      "index": 2,
+      "trial": "topology_parallel_scene4_20261118_02_dual",
+      "state": "complete",
+      "unix": 1794998094.3895473,
+      "finish_reason": "diagnostic_abort",
+      "runtime_wall_s": 1093.7605170949828,
+      "T95_wall_s": null,
+      "area_m2": 1012.0
+    },
+    {
+      "index": 3,
+      "trial": "topology_parallel_scene4_20261118_03_dual",
+      "state": "complete",
+      "unix": 1794999435.7907252,
+      "finish_reason": "coverage_stagnation_240wall",
+      "runtime_wall_s": 1592.1905470330094,
+      "T95_wall_s": null,
+      "area_m2": 1583.2
+    },
+    {
+      "index": 4,
+      "trial": "topology_parallel_scene4_20261118_04_dual",
+      "state": "complete",
+      "unix": 1795001145.7932334,
+      "finish_reason": "coverage_stagnation_240wall",
+      "runtime_wall_s": 1158.4643081190006,
+      "T95_wall_s": null,
+      "area_m2": 892.8000000000001
+    }
+  ],
+  "new_attempts_blocked": true,
+  "stage_closed": true,
+  "offline_preflight_passed": true,
+  "speed_m_s": 2.0,
+  "normal_max_yaw_rate_rad_s": 1.0471975511965976,
+  "score_resolution_m": 0.4,
+  "range_m": 12.0,
+  "denominator_m2": 7790.0,
+  "threshold_m2": 7400.5,
+  "next_stage_authorized": false,
+  "closed_at": "2026-11-18T11:45:49.923454+00:00"
+}

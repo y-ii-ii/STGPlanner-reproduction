@@ -1,0 +1,72 @@
+{
+  "scope": "dual_robot_runtime_repair",
+  "authority": "2026-11-04 NEW explicit authorization: offline locate/fix native SIGSEGV, stack-exit stop ACK, persistent near-wall stall then dual collaboration; max4 each totalwall/sim<=2400, retain all controls/history",
+  "max_attempts": 4,
+  "max_wall_seconds_including_startup": 2400,
+  "max_sim_seconds_including_startup": 2400,
+  "single_regression_first": false,
+  "single_control": "frozen successful single04; disabled-feature offline regression; no new single simulation",
+  "external_successful_single_reference": "/mnt/d/STGPlanner/benchmarks/results/exec_stg_scene4_20261102_04_single",
+  "dual_references": [
+    "/mnt/d/STGPlanner/benchmarks/results/dual_validate_scene4_20261102_01_dual",
+    "/mnt/d/STGPlanner/benchmarks/results/dual_validate_scene4_20261102_02_dual"
+  ],
+  "attempts": [
+    {
+      "index": 1,
+      "arm": "dual",
+      "trial": "runtime_repair_scene4_20261104_01_dual",
+      "state": "complete",
+      "unix": 1793800505.0373075,
+      "finish_reason": "diagnostic_abort",
+      "runtime_wall_s": 1043.1395416590385,
+      "T95_sim_s": null,
+      "area_m2": 3329.12
+    },
+    {
+      "index": 2,
+      "arm": "dual",
+      "trial": "runtime_repair_scene4_20261104_02_dual",
+      "state": "complete",
+      "unix": 1793801811.9933052,
+      "finish_reason": "diagnostic_abort",
+      "runtime_wall_s": 1233.1097640939988,
+      "T95_sim_s": null,
+      "area_m2": 3362.56
+    },
+    {
+      "index": 3,
+      "arm": "dual",
+      "trial": "runtime_repair_scene4_20261104_03_dual",
+      "state": "complete",
+      "unix": 1793804018.850674,
+      "finish_reason": "Gazebo_non_ground_contact",
+      "runtime_wall_s": 303.90931879600976,
+      "T95_sim_s": null,
+      "area_m2": 947.2
+    },
+    {
+      "index": 4,
+      "arm": "dual",
+      "trial": "runtime_repair_scene4_20261104_04_dual",
+      "state": "complete",
+      "unix": 1793804654.6419857,
+      "finish_reason": "Gazebo_non_ground_contact",
+      "runtime_wall_s": 761.9288655830314,
+      "T95_sim_s": null,
+      "area_m2": 1097.6000000000001
+    }
+  ],
+  "offline_preflight_passed": true,
+  "new_attempts_blocked": true,
+  "next_stage_authorized": false,
+  "counts_include": [
+    "startup_failure",
+    "aborted",
+    "timeout"
+  ],
+  "last_preflight_path": "/mnt/d/STGPlanner/benchmarks/results/runtime_repair_scene4_20261104_04_dual/offline_preflight.json",
+  "status": "closed",
+  "completed_at": "2026-11-05T13:18:27.039660+08:00",
+  "completion_path": "D:/STGPlanner/codex/SCENE4_RUNTIME_REPAIR_COMPLETION_20261104.json"
+}

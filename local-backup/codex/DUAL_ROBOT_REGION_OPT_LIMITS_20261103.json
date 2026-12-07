@@ -1,0 +1,75 @@
+{
+  "scope": "dual_robot_region_opt",
+  "authority": "2026-11-03 human authorizes frontier-region allocation, reachable bids and completion feedback optimization; offline first; max4 NEW attempts each totalwall/sim<=2400s; sameScene4/speed/union95/T95; preserve all single/dual controls and history",
+  "max_attempts": 4,
+  "max_wall_seconds_including_startup": 2400,
+  "max_sim_seconds_including_startup": 2400,
+  "single_regression_first": false,
+  "external_successful_single_reference": "/mnt/d/STGPlanner/benchmarks/results/exec_stg_scene4_20261102_04_single",
+  "dual_references": [
+    "/mnt/d/STGPlanner/benchmarks/results/dual_validate_scene4_20261102_01_dual",
+    "/mnt/d/STGPlanner/benchmarks/results/dual_validate_scene4_20261102_02_dual"
+  ],
+  "attempts": [
+    {
+      "index": 1,
+      "arm": "dual",
+      "trial": "region_opt_scene4_20261103_01_dual",
+      "state": "complete",
+      "unix": 1793688263.605977,
+      "finish_reason": "diagnostic_abort",
+      "runtime_wall_s": 392.22598435299005,
+      "T95_sim_s": null,
+      "area_m2": 897.12
+    },
+    {
+      "index": 2,
+      "arm": "dual",
+      "trial": "region_opt_scene4_20261103_02_dual",
+      "state": "complete",
+      "unix": 1793689627.3550205,
+      "finish_reason": "diagnostic_abort",
+      "runtime_wall_s": 605.6603991920128,
+      "T95_sim_s": null,
+      "area_m2": 2213.44
+    },
+    {
+      "index": 3,
+      "arm": "dual",
+      "trial": "region_opt_scene4_20261103_03_dual",
+      "state": "complete",
+      "unix": 1793690806.2427905,
+      "finish_reason": "diagnostic_abort",
+      "runtime_wall_s": 1780.3504063249566,
+      "T95_sim_s": null,
+      "area_m2": 6824.16
+    },
+    {
+      "index": 4,
+      "arm": "dual",
+      "trial": "region_opt_scene4_20261103_04_dual",
+      "state": "complete",
+      "unix": 1793781615.3793845,
+      "finish_reason": "runtime_isolation_or_pose_acceptance_failed",
+      "runtime_wall_s": 96.37675014301203,
+      "T95_sim_s": null,
+      "area_m2": 76.96000000000001
+    }
+  ],
+  "offline_preflight_passed": true,
+  "new_attempts_blocked": true,
+  "next_stage_authorized": false,
+  "counts_include": [
+    "startup_failure",
+    "aborted",
+    "timeout"
+  ],
+  "single_control": "frozen successful single04; disabled-feature offline regression; no new single simulation",
+  "last_preflight_path": "/mnt/d/STGPlanner/benchmarks/results/region_opt_scene4_20261103_04_dual/offline_preflight.json",
+  "candidate_phase": "all4 complete; no new95/T95; acceptance-only offline correction not online retested",
+  "resumed_client_date": "2026-11-04",
+  "resume_does_not_reset_attempts": true,
+  "stage_closed": true,
+  "closed_client_date": "2026-11-04",
+  "unused_attempt_budget": 0
+}
