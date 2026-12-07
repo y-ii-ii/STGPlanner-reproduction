@@ -1,0 +1,1 @@
+<package format="2"><name>team_cooperation_s3</name><version>0.1.0</version><description>S3 observed graph task coordination and safety validation</description><maintainer email="local@example.invalid">Local</maintainer><license>BSD</license><exec_depend>rospy</exec_depend></package>

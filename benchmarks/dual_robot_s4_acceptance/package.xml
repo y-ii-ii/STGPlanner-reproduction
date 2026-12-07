@@ -1,0 +1,1 @@
+<package format="2"><name>team_communication_s4_acceptance</name><version>0.0.1</version><description>Bounded team communication acceptance</description><maintainer email="local@example.com">local</maintainer><license>MIT</license><exec_depend>rospy</exec_depend></package>

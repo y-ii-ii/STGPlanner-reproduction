@@ -1,0 +1,323 @@
+#!/usr/bin/env python3
+"""A bounded, freshly counted native Scene4 single/team exploration attempt."""
+import argparse,copy,csv,fcntl,json,math,os,signal,subprocess,sys,threading,time,traceback,shutil,datetime
+from pathlib import Path
+from common_native import *
+from core import *
+p=argparse.ArgumentParser();p.add_argument('--index',type=int,required=True);p.add_argument('--arm',choices=['single','dual'],required=True);a=p.parse_args()
+out=ROOT/'benchmarks/results'/('native_team_scene4_20261029_%02d_%s'%(a.index,a.arm));manifest=json.loads((out/'manifest.json').read_text())
+idle()
+assert json.loads((out/'offline_preflight.json').read_text())['all_passed'] and sha(out/'offline_preflight.json')==manifest['offline_preflight_sha256']
+for rel,h in manifest['frozen_sha256'].items():assert sha(out/rel)==h,rel
+for item in manifest['executables'].values():assert sha(item['path'])==item['sha256'],item
+for rel,h in manifest['implementation_sha256'].items():assert sha(CODE/rel)==h,rel
+with (ROOT/'codex/NATIVE_SCENE4_ATTEMPT_MUTEX').open('w') as f:
+ fcntl.flock(f,fcntl.LOCK_EX);l=json.loads(LIMITS.read_text());assert l['offline_preflight_passed'] and not l['new_attempts_blocked']
+ assert len(l['attempts'])<4 and len(l['attempts'])+1==a.index
+ assert sum(x['arm']==a.arm for x in l['attempts'])<l['arm_caps'][a.arm]
+ l['attempts'].append(dict(index=a.index,arm=a.arm,trial=out.name,state='reserved',unix=time.time()));dump(LIMITS,l)
+t0=time.monotonic();token=out.name;os.environ['STGPLANNER_NATIVE_TEAM_TOKEN']=token;os.environ['ROS_LOG_DIR']=str(out/'ros')
+children=[];handles=[];done=threading.Event();stopping=threading.Event();active=False;rospy=None;mutex=threading.RLock();start_sim=None;start_wall=None;end_sim=None;contact_monitor=None;gate_thread=None
+robots=['robot_'+str(i+1) for i in range(manifest['robot_count'])];ids=[int(r[-1]) for r in robots]
+events=(out/'events.jsonl').open('w');metrics=(out/'metrics.jsonl').open('w');assignment_log=(out/'assignments.jsonl').open('w');planlog=(out/'native_plans.jsonl').open('w');startup_trace=(out/'startup_trace.jsonl').open('w')
+result=dict(trial=out.name,index=a.index,arm=a.arm,robot_count=len(robots),finish_reason=None,checks={},errors=[],T95_sim_s=None,T95_wall_s=None,min_footprint_clearance_m=None,stop_ack={},parking_drift_m={},max_parked_command={},native_plan_counts={r:0 for r in robots},empty_plan_counts={r:0 for r in robots},blocked_targets={r:[] for r in robots},source_frames={},distance_m={r:0. for r in robots},speed_limit_m_s=2.)
+state={r:dict(pose=None,physical=None,yaw=0.,raw=None,raw_wall=0.,cmd=0.,cloud_wall=0.,odom_wall=0.,plan={},goal=None,permission=False,allow_wall=0.,distance=0.,last_pose=None) for r in robots}
+sources={r:set() for r in robots};score_stamps={};bids={};bidwall={};owners={};leases={};epoch=0;last_assign=0.;pubs={};motions={};stops={};planners={};pauses={};inits={};score_finish={};subs=[];syncs=[];mapping_last={};mapping_stats={r:dict(frames=0,removed=0) for r in robots};errors_async=[];park_refs={};park_started=None
+def event(kind,**kw):
+ row=dict(kind=kind,wall_s=time.monotonic()-t0,sim_s=(rospy.get_time()-start_sim) if rospy and start_sim is not None else None,**kw)
+ with mutex:events.write(json.dumps(row)+'\n');events.flush()
+ print(json.dumps(row),flush=True)
+def owned():
+ found=[]
+ for pr in Path('/proc').iterdir():
+  if not pr.name.isdigit() or int(pr.name)==os.getpid():continue
+  try:
+   if ('STGPLANNER_NATIVE_TEAM_TOKEN='+token).encode()+b'\0' in (pr/'environ').read_bytes():found.append(int(pr.name))
+  except OSError:pass
+ return found
+def kill_owned(sig):
+ for pid in owned():
+  try:os.kill(pid,sig)
+  except ProcessLookupError:pass
+def watchdog():
+ if not done.wait(2375):
+  errors_async.append('hard_wall_watchdog');stopping.set();kill_owned(signal.SIGTERM)
+  if not done.wait(5):kill_owned(signal.SIGKILL)
+threading.Thread(target=watchdog,daemon=True).start()
+shutil.copytree(CODE,out/'implementation',ignore=shutil.ignore_patterns('__pycache__','bin'))
+dump(out/'implementation_sha256.json',{str(p.relative_to(out/'implementation')):sha(p) for p in (out/'implementation').rglob('*') if p.is_file()})
+archive=out/'executed_binaries';archive.mkdir()
+shutil.copy2(DELIVERY/'native_build_receipt.json',out/'native_build_receipt.json')
+for k,v in manifest['executables'].items():
+ shutil.copy2(v['path'],archive/k);assert sha(archive/k)==v['sha256'],k
+def lock_state(s,active_runtime):
+ l=json.loads(LOCK.read_text());assert l['owner_thread']==OWNER;l.update(state=s,runtime_active=active_runtime,phase='dual_robot_native_scene4',trial=out.name,result_path=str(out),supervisor_pid=os.getpid(),updated_at=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat())
+ l['limits_by_scope']['dual_robot_native_scene4'].update(used=a.index,blocked=a.index>=4);dump(LOCK,l)
+def launch(name):
+ f=(out/(name+'.log')).open('w');handles.append(f);child=subprocess.Popen(['roslaunch',str(out/'frozen'/(name+'.launch'))],stdout=f,stderr=subprocess.STDOUT,start_new_session=True);children.append((name,child));event('launch',name=name,pid=child.pid)
+def guard():
+ if errors_async:raise RuntimeError(errors_async[0])
+ if contact_monitor and contact_monitor.non_ground:raise RuntimeError('Gazebo_non_ground_contact')
+ if time.monotonic()-t0>2300:raise TimeoutError('wall_budget_including_startup')
+ if rospy and rospy.core.is_initialized() and rospy.get_time()-manifest['world_clock_origin_s']>2320:raise TimeoutError('sim_budget_including_startup')
+ dead=[(n,c.poll()) for n,c in children if c.poll() is not None]
+ if dead:raise RuntimeError('launch_exit:'+str(dead))
+def wait(pred,seconds,label):
+ until=time.monotonic()+seconds
+ while time.monotonic()<until:
+  guard()
+  if pred():return
+  time.sleep(.03)
+ raise TimeoutError(label)
+try:
+ import rospy,rosgraph,rosnode,message_filters,numpy as np,tf
+ from actionlib.action_client import ActionClient,CommState
+ from std_msgs.msg import Bool,Float64,String,Int32MultiArray
+ from nav_msgs.msg import Odometry,OccupancyGrid
+ from geometry_msgs.msg import Pose,Twist
+ from sensor_msgs.msg import PointCloud2
+ from gazebo_msgs.msg import ModelStates
+ from control_planner_interface.msg import VehicleExecuteAction,VehicleExecuteGoal,ExplorerPlannerAction,ExplorerPlannerGoal,Path as PlannerPath
+ sys.path.insert(0,str(CODE.parent/'dual_robot_s2'));from map_core import transform,peer_keep
+ sys.path.insert(0,str(CODE.parent/'dual_robot_s4_acceptance'));from core4 import footprint,polygon_clearance
+ class Client:
+  def __init__(self,ns,spec):self.client=ActionClient(ns,spec);self.handle=None
+  def ready(self):return self.client.wait_for_server(rospy.Duration(.02))
+  def send(self,g):self.handle=self.client.send_goal(g)
+  def get_state(self):
+   if self.handle is None:return 9
+   s=self.handle.get_goal_status()
+   return 1 if self.handle.get_comm_state()!=CommState.DONE and s in [2,3,4,5,8,9] else s
+  def get_result(self):return self.handle.get_result() if self.handle else None
+  def cancel(self):self.client.cancel_all_goals()
+ lock_state('running',True);launch('simulation');wait(rosgraph.is_master_online,55,'master unavailable')
+ rospy.set_param('/use_sim_time',True);rospy.init_node('native_team_supervisor',disable_signals=True)
+ def physical(m):
+  for r in robots:
+   if r in m.name:
+    p=m.pose[m.name.index(r)];q=p.orientation;state[r]['physical']=[p.position.x,p.position.y,p.position.z];state[r]['yaw']=math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z))
+ subs.append(rospy.Subscriber('/gazebo/model_states',ModelStates,physical,queue_size=1))
+ wait(lambda:all(state[r]['physical'] for r in robots),60,'Gazebo models missing')
+ from contacts import ContactMonitor
+ contact_monitor=ContactMonitor(out)
+ def base(m,r):
+  s=state[r];p=m.pose.pose;xyz=[p.position.x,p.position.y,p.position.z];s['pose']=copy.deepcopy(p);s['odom_wall']=time.monotonic()
+  if active and s['last_pose']:result['distance_m'][r]+=math.hypot(xyz[0]-s['last_pose'][0],xyz[1]-s['last_pose'][1])
+  s['last_pose']=xyz
+ def raw(m,r):state[r].update(raw=m,raw_wall=time.monotonic())
+ def command(m,r):
+  state[r]['cmd']=max(abs(m.linear.x),abs(m.angular.z))
+  if park_started is not None:result['max_parked_command'][r]=max(result['max_parked_command'].get(r,0.),state[r]['cmd'])
+ def cell_cb(m,r):
+  values=m.data
+  with mutex:sources[r]=set(zip(values[::2],values[1::2]));score_stamps[r]=rospy.get_time()
+ def bid_cb(m,r):
+  b=json.loads(m.data)
+  if b['robot']!=int(r[-1]):errors_async.append('native_bid_source_mismatch');return
+  bids[int(r[-1])]=b['bids'];bidwall[int(r[-1])]=time.monotonic()
+ def plan_cb(m,r):
+  parsed=json.loads(m.data);state[r]['plan']=parsed
+  with mutex:planlog.write(json.dumps(dict(robot=r,stamp=rospy.get_time(),**parsed))+'\n');planlog.flush()
+ def cloud_cb(cloud,odom,r):
+  stamp=cloud.header.stamp.to_sec();state[r]['cloud_wall']=time.monotonic()
+  if stamp-mapping_last.get(r,0)<.5:return
+  offsets={f.name:f.offset for f in cloud.fields};endian='>' if cloud.is_bigendian else '<'
+  dtype=np.dtype(dict(names=['x','y','z'],formats=[endian+'f4']*3,offsets=[offsets[k] for k in ['x','y','z']],itemsize=cloud.point_step))
+  pts=np.ndarray((cloud.height,cloud.width),dtype=dtype,buffer=cloud.data,strides=(cloud.row_step,cloud.point_step));xyz=np.column_stack([pts[k].ravel() for k in ['x','y','z']])
+  p=odom.pose.pose.position;q=odom.pose.pose.orientation;world=transform(xyz,[p.x,p.y,p.z],[q.x,q.y,q.z,q.w]);keep=np.ones(len(xyz),dtype=bool)
+  for peer in robots:
+   if peer==r or state[peer]['pose'] is None:continue
+   po=state[peer]['pose'];pq=po.orientation;yaw=math.atan2(2*(pq.w*pq.z+pq.x*pq.y),1-2*(pq.y*pq.y+pq.z*pq.z))
+   peerdata=dict(stamp=rospy.get_time(),position=[po.position.x,po.position.y,po.position.z],yaw=yaw)
+   k,_=peer_keep(world,peerdata,stamp,max_age=.75);keep &= k
+  records=np.ndarray((cloud.height,cloud.width),dtype=np.dtype('V'+str(cloud.point_step)),buffer=cloud.data,strides=(cloud.row_step,cloud.point_step)).ravel()
+  masked=copy.copy(cloud);masked.height=1;masked.width=int(keep.sum());masked.row_step=masked.width*cloud.point_step;masked.data=records[keep].tobytes();matched=copy.deepcopy(odom);matched.header.stamp=cloud.header.stamp
+  pubs[r]['odom'].publish(matched);pubs[r]['cloud'].publish(masked);mapping_last[r]=stamp;mapping_stats[r]['frames']+=1;mapping_stats[r]['removed']+=int((~keep).sum());result['source_frames'][r]=dict(cloud=cloud.header.frame_id,origin=odom.child_frame_id)
+ for r in robots:
+  pubs[r]={k:rospy.Publisher('/'+r+'/team/'+k,t,queue_size=4) for k,t in [('cloud',PointCloud2),('odom',Odometry)]};pubs[r]['cmd']=rospy.Publisher('/'+r+'/cmd_vel',Twist,queue_size=1)
+  pauses[r]=rospy.Publisher('/'+r+'/path_execution_node/stop_move',Bool,queue_size=1,latch=True);inits[r]=rospy.Publisher('/'+r+'/explorer_node/explorer_inited',Float64,queue_size=1,latch=True);score_finish[r]=rospy.Publisher('/'+r+'/team_score/finish',Bool,queue_size=1,latch=True)
+  motions[r]=Client('/'+r+'/path_execution_node/vehicle_execute',VehicleExecuteAction);stops[r]=Client('/'+r+'/path_execution_node/vehicle_stop',VehicleExecuteAction);planners[r]=Client('/'+r+'/topo_planner_node/topo_planner',ExplorerPlannerAction)
+  for topic,typ,cb in [('base_link/odometry',Odometry,base),('s3/raw_cmd_vel',Twist,raw),('cmd_vel',Twist,command),('team_score/plane_cells',Int32MultiArray,cell_cb),('topo_planner_node/team_bids',String,bid_cb),('topo_planner_node/team_plan',String,plan_cb)]:subs.append(rospy.Subscriber('/'+r+'/'+topic,typ,lambda m,r=r,cb=cb:cb(m,r),queue_size=1,buff_size=8*1024*1024))
+  c=message_filters.Subscriber('/'+r+'/velodyne/velodyne_points',PointCloud2,queue_size=3,buff_size=4*1024*1024);o=message_filters.Subscriber('/'+r+'/sensor_to_world/odometry',Odometry,queue_size=30);sync=message_filters.ApproximateTimeSynchronizer([c,o],30,.03);sync.registerCallback(lambda c,o,r=r:cloud_cb(c,o,r));syncs.append(sync);subs.extend([c,o])
+ taskpub=rospy.Publisher('/team/task_ownership',OccupancyGrid,queue_size=1,latch=True)
+ def command_gate():
+  last_trace=0.
+  while not done.wait(.02):
+   now=time.monotonic();clear=None;linear_hold=False
+   if len(robots)==2 and all(state[r]['physical'] for r in robots):
+    shapes=[footprint((state[r]['physical'][0],state[r]['physical'][1],state[r]['yaw'])) for r in robots];clear=polygon_clearance(*shapes);result['min_footprint_clearance_m']=min(result['min_footprint_clearance_m'] if result['min_footprint_clearance_m'] is not None else 1e6,clear)
+    if clear<.18:errors_async.append('independent_footprint_safety_stop')
+    velocities=[]
+    for r in robots:
+     v=state[r]['raw'].linear.x if state[r]['raw'] and state[r]['permission'] and now-state[r]['raw_wall']<.65 else 0.
+     if not active:v=max(-.6,min(.6,v))
+     target=state[r]['goal']['target'] if state[r]['goal'] else None
+     velocities.append(predicted_velocity(state[r]['physical'],state[r]['yaw'],v,target))
+    linear_hold=closest_approach(state[robots[0]]['physical'],state[robots[1]]['physical'],velocities[0],velocities[1])<1.45
+   for r in robots:
+    s=state[r];ok=s['permission'] and now-s['allow_wall']<.65 and now-s['raw_wall']<.65 and not stopping.is_set() and not errors_async
+    if r=='robot_2' and clear is not None and clear<1.2:ok=False
+    try:
+     cmd=copy.deepcopy(s['raw']) if ok and s['raw'] else Twist()
+     if not active:cmd.linear.x=max(-.6,min(.6,cmd.linear.x))
+     if active and s['goal'] and s['pose']:
+      d=math.hypot(s['goal']['target'][0]-s['pose'].position.x,s['goal']['target'][1]-s['pose'].position.y);v=endpoint_speed(d);cmd.linear.x=max(-v,min(v,cmd.linear.x))
+     if linear_hold:cmd.linear.x=0.
+     pubs[r]['cmd'].publish(cmd)
+    except Exception:pass
+   if not active and now-last_trace>.2:
+    last_trace=now
+    row=dict(wall_s=now-t0,clock=rospy.get_time(),linear_hold=linear_hold,robots={r:dict(physical=state[r]['physical'],yaw=state[r]['yaw'],pose=[state[r]['pose'].position.x,state[r]['pose'].position.y] if state[r]['pose'] else None,raw=[state[r]['raw'].linear.x,state[r]['raw'].angular.z] if state[r]['raw'] else None,permission=state[r]['permission'],goal=state[r]['goal'],motion_state=motions[r].get_state(),stop_state=stops[r].get_state()) for r in robots})
+    startup_trace.write(json.dumps(row)+'\n');startup_trace.flush()
+ gate_thread=threading.Thread(target=command_gate,daemon=True);gate_thread.start()
+ launch('stack');launch('mapping')
+ wait(lambda:all(state[r]['pose'] and state[r]['cloud_wall'] and sources[r] for r in robots),100,'mapping streams unavailable')
+ wait(lambda:all(motions[r].ready() and stops[r].ready() and planners[r].ready() for r in robots),35,'native action endpoints unavailable')
+ mapping_ready=rospy.get_time();wait(lambda:rospy.get_time()-mapping_ready>=5.,35,'five-second initialization mapping')
+ # Same explicit initialization for both arms; no score reset afterwards.
+ for r in robots:
+  pose=state[r]['pose'];physical=state[r]['physical']
+  if math.hypot(pose.position.x-physical[0],pose.position.y-physical[1])>.15:raise RuntimeError('initial_world_pose_mismatch_'+r)
+  pauses[r].publish(Bool(False));pose=copy.deepcopy(state[r]['pose']);pts=[]
+  endpoint=manifest['initialization_targets'][r]
+  for j in range(16):
+   target=copy.deepcopy(pose);target.position.x=pose.position.x+(endpoint[0]-pose.position.x)*j/15.;target.position.y=pose.position.y+(endpoint[1]-pose.position.y)*j/15.;target.orientation.x=0.;target.orientation.y=0.;target.orientation.z=0.;target.orientation.w=1.;pts.append(target)
+  state[r]['goal']=dict(target=endpoint,tile=None,epoch=0);event('initialization_goal',robot=r,target=endpoint)
+  path=PlannerPath(path=pts);g=VehicleExecuteGoal();g.header.frame_id='world';g.header.stamp=rospy.Time.now();g.paths=[path];motions[r].send(g);state[r]['permission']=True
+ wait_init=time.monotonic();init_states={};init_stopping=set()
+ while len(init_states)<len(robots) or any(stops[r].get_state() in [0,1,6,7] for r in init_stopping):
+  guard()
+  for r in robots:
+   state[r]['allow_wall']=time.monotonic()
+   if r not in init_states and motions[r].get_state() not in [0,1,6,7]:
+    init_states[r]=motions[r].get_state();state[r]['permission']=False;pauses[r].publish(Bool(True));stops[r].send(VehicleExecuteGoal());init_stopping.add(r);event('initialization_motion_terminal',robot=r,status=init_states[r],physical=state[r]['physical'])
+  if time.monotonic()-wait_init>65:raise TimeoutError('initialization_motion')
+  time.sleep(.03)
+ result['checks']['initialization_actions_successful']=all(init_states.get(r)==3 and stops[r].get_state()==3 for r in robots)
+ if not result['checks']['initialization_actions_successful']:raise RuntimeError('initialization_failed')
+ settle_origin=rospy.get_time();wait(lambda:rospy.get_time()-settle_origin>=3.,25,'initialization parking settle')
+ result['initialization_speed_limit_m_s']=.6;result['initialization_stop_ack']={r:stops[r].get_state()==3 for r in robots}
+ for r in robots:state[r]['permission']=False;state[r]['goal']=None;inits[r].publish(Float64(time.time()))
+ # Snapshot actual executables and loaded shared objects before exploration.
+ runtime_info=[]
+ for pid in owned():
+  try:
+   pr=Path('/proc')/str(pid);exe=(pr/'exe').resolve(strict=True);libs=sorted(set(line.split()[-1] for line in (pr/'maps').read_text().splitlines() if '.so' in line and line.split()[-1].startswith('/')))
+   runtime_info.append(dict(pid=pid,exe=str(exe),sha256=sha(exe),libraries={v:sha(v) for v in libs if any(k in v for k in ['topo_planner','ufo','path_execution'])}))
+  except OSError:pass
+ dump(out/'runtime_fingerprints.json',runtime_info)
+ result['checks']['real_native_planner_count']=sum(Path(x['exe']).name=='topo_planner_node' for x in runtime_info)==len(robots)
+ result['checks']['native_planners_load_isolated_library']=all(any('/dual_robot_native_scene4_ws/' in p and 'libtopo_planner.so' in p for p in x['libraries']) for x in runtime_info if Path(x['exe']).name=='topo_planner_node')
+ result['checks']['score_observers_load_original_library']=all(any('/catkin_ws/' in p and 'libtopo_planner.so' in p for p in x['libraries']) and not any('/dual_robot_native_scene4_ws/' in p for p in x['libraries']) for x in runtime_info if Path(x['exe']).name=='team_score')
+ if not result['checks']['real_native_planner_count']:raise RuntimeError('native_planner_binary_missing')
+ for r in robots:
+  physical=state[r]['physical'];pose=state[r]['pose'];error=math.hypot(physical[0]-pose.position.x,physical[1]-pose.position.y);result['checks'][r+'_world_pose_error_under_015']=error<.15
+  system=rospy.get_master().getSystemState()[2];publishers=dict(system[0]);subscribers=dict(system[1]);native='/'+r+'/topo_planner_node'
+  result['checks'][r+'_single_command_publisher']=publishers.get('/'+r+'/cmd_vel')==['/native_team_supervisor']
+  result['checks'][r+'_native_own_odometry']=native in subscribers.get('/'+r+'/base_link/odometry',[])
+  result['checks'][r+'_native_source_separated_shared_mapping']=all(native in subscribers.get('/'+src+'/team/cloud',[]) and native in subscribers.get('/'+src+'/team/odom',[]) for src in robots)
+ if not all(result['checks'].values()):raise RuntimeError('runtime_isolation_or_pose_acceptance_failed')
+ start_sim=rospy.get_time();start_wall=time.monotonic();active=True;result['initial_poses']={r:[state[r]['pose'].position.x,state[r]['pose'].position.y] for r in robots};event('exploration_start',clock=start_sim)
+ def driver(r):
+  i=0;last_plan=-1e9;stall_origin=None;stall_stamp=rospy.get_time();goal_epoch=None
+  try:
+   while not stopping.is_set():
+    now=rospy.get_time();state[r]['allow_wall']=time.monotonic()
+    if state[r]['goal'] and motions[r].get_state()==3:
+     event('motion_goal_reached',robot=r,goal=state[r]['goal']);state[r]['goal']=None;state[r]['permission']=False;pauses[r].publish(Bool(True));last_plan=-1e9
+    if now-last_plan<2.:time.sleep(.02);continue
+    last_plan=now;i+=1;planners[r].send(ExplorerPlannerGoal(iteration_id=i));until=time.monotonic()+45
+    while not stopping.is_set() and planners[r].get_state() in [0,1,6,7] and time.monotonic()<until:state[r]['allow_wall']=time.monotonic();time.sleep(.02)
+    if stopping.is_set():return
+    if planners[r].get_state() in [0,1,6,7]:raise TimeoutError(r+'_native_plan_timeout')
+    native=planners[r].get_result();meta=copy.deepcopy(state[r]['plan']);paths=native.paths if native and planners[r].get_state()==3 else []
+    pts=[copy.deepcopy(p) for path in paths for p in path.path]
+    if pts:
+     end=pts[-1].position;until_meta=time.monotonic()+.3
+     while time.monotonic()<until_meta and (abs(meta.get('x',1e9)-end.x)>.05 or abs(meta.get('y',1e9)-end.y)>.05):
+      time.sleep(.01);meta=copy.deepcopy(state[r]['plan'])
+     actual_tile=int(math.floor((end.y-OY)/TILE))*WIDTH+int(math.floor((end.x-OX)/TILE))
+     if meta.get('tile')!=actual_tile or abs(meta.get('x',1e9)-end.x)>.05 or abs(meta.get('y',1e9)-end.y)>.05:
+      state[r]['permission']=False;motions[r].cancel();event('native_metadata_identity_rejected',robot=r,meta=meta,target=[end.x,end.y]);continue
+    if not pts or meta.get('status')!='ACTIVE':
+     result['empty_plan_counts'][r]+=1;state[r]['permission']=False;motions[r].cancel();continue
+    tile=meta['tile'];owner=owners.get(tile)
+    if owner!=int(r[-1]) or meta['epoch']!=epoch:
+     state[r]['permission']=False;motions[r].cancel();event('stale_task_rejected',robot=r,plan_epoch=meta.get('epoch'),current_epoch=epoch,tile=tile);continue
+    current=state[r]['pose'];gap=math.hypot(pts[0].position.x-current.position.x,pts[0].position.y-current.position.y)
+    if gap>1.:raise RuntimeError('native_path_start_disconnected')
+    for p0 in pts:p0.position.z=current.position.z
+    # Assign headings at grid waypoints rather than zero-quaternion defaults.
+    for k,p0 in enumerate(pts):
+     p1=pts[min(k+1,len(pts)-1)];yaw=math.atan2(p1.position.y-p0.position.y,p1.position.x-p0.position.x) if k<len(pts)-1 else state[r]['yaw'];p0.orientation.x=0;p0.orientation.y=0;p0.orientation.z=math.sin(yaw/2);p0.orientation.w=math.cos(yaw/2)
+    target=(pts[-1].position.x,pts[-1].position.y);pos=(current.position.x,current.position.y)
+    if stall_origin is None or math.hypot(pos[0]-stall_origin[0],pos[1]-stall_origin[1])>.6:stall_origin=pos;stall_stamp=now
+    elif now-stall_stamp>12.:
+     entry=[target[0],target[1],now+60.];result['blocked_targets'][r].append(entry);rospy.set_param('/'+r+'/topo_planner_node/team/blocked_targets',[v for e in result['blocked_targets'][r][-40:] for v in e]);motions[r].cancel();state[r]['permission']=False;stall_origin=None;event('execution_stall_reassign',robot=r,target=target);continue
+    goal=VehicleExecuteGoal();goal.header.frame_id='world';goal.header.stamp=rospy.Time.now();goal.paths=[PlannerPath(path=pts)];motions[r].send(goal);pauses[r].publish(Bool(False));state[r]['permission']=True;state[r]['goal']=dict(target=target,tile=tile,epoch=epoch);goal_epoch=epoch;result['native_plan_counts'][r]+=1
+  except Exception as exc:errors_async.append(str(exc));event('driver_error',robot=r,error=str(exc))
+ for r in robots:threading.Thread(target=driver,args=(r,),daemon=True).start()
+ last_metric=0;last_gain_sim=start_sim;last_gain_area=score_sets(sources)['area_m2']
+ while True:
+  guard();now=rospy.get_time();wall=time.monotonic()
+  fresh={i:bids.get(i,[]) if wall-bidwall.get(i,0)<5. else [] for i in ids}
+  if wall-last_assign>.4:
+   new=assignment(fresh,owners,now,leases,ids)
+   if new!=owners:
+    for t,rid in new.items():
+     if owners.get(t)!=rid:leases[t]=now+8.
+    owners=new;epoch+=1
+    row=dict(stamp=now,epoch=epoch,owners=owners,bids=fresh);assignment_log.write(json.dumps(row)+'\n');assignment_log.flush()
+   grid=OccupancyGrid();grid.header.frame_id='world';grid.header.stamp=rospy.Time.now();grid.info.map_load_time=rospy.Time(epoch,0);grid.info.resolution=TILE;grid.info.width=WIDTH;grid.info.height=HEIGHT;grid.info.origin.position.x=OX;grid.info.origin.position.y=OY;grid.info.origin.orientation.w=1.;grid.data=[owners.get(t,0) for t in range(WIDTH*HEIGHT)];taskpub.publish(grid);last_assign=wall
+   for r in robots:
+    goal=state[r]['goal']
+    if goal and owners.get(goal['tile'])!=int(r[-1]):state[r]['permission']=False;motions[r].cancel();state[r]['goal']=None;event('task_revoked',robot=r,tile=goal['tile'])
+  with mutex:score=score_sets(sources)
+  if score['area_m2']>last_gain_area+1.:last_gain_area=score['area_m2'];last_gain_sim=now
+  if wall-last_metric>1.:
+   last_metric=wall;row=dict(sim_s=now-start_sim,wall_s=wall-start_wall,runtime_wall_s=wall-t0,**score,robots={r:dict(x=state[r]['pose'].position.x,y=state[r]['pose'].position.y,cmd=state[r]['cmd'],plans=result['native_plan_counts'][r],empty=result['empty_plan_counts'][r],goal=state[r]['goal'],distance_m=result['distance_m'][r]) for r in robots});metrics.write(json.dumps(row)+'\n');metrics.flush();dump(out/'status.json',row)
+  if score['area_m2']>=7400.5:
+   result['T95_sim_s']=now-start_sim;result['T95_wall_s']=wall-start_wall;result['threshold_crossing_score']=score;result['finish_reason']='coverage_threshold';break
+  if any(wall-state[r]['cloud_wall']>15 or wall-state[r]['odom_wall']>10 for r in robots):raise RuntimeError('sensor_stream_stalled')
+  if now-start_sim>2250:result['finish_reason']='sim_time_limit';break
+  if now-last_gain_sim>120:result['finish_reason']='no_coverage_progress_120_sim_s';break
+  time.sleep(.03)
+except Exception as exc:
+ result['finish_reason']=str(exc);result['errors'].append(traceback.format_exc());event('exception',error=str(exc))
+finally:
+ active=False;stopping.set();end_sim=rospy.get_time() if rospy and rospy.core.is_initialized() else None
+ result['exploration_sim_s']=end_sim-start_sim if start_sim is not None else None;result['exploration_wall_s']=time.monotonic()-start_wall if start_wall is not None else None
+ try:
+  for r in robots:
+   state[r]['permission']=False;motions[r].cancel();planners[r].cancel();pauses[r].publish(Bool(True));stops[r].send(VehicleExecuteGoal());score_finish[r].publish(Bool(True))
+  until=min(t0+2345,time.monotonic()+12)
+  while time.monotonic()<until and any(stops[r].get_state() in [0,1,6,7] for r in robots):time.sleep(.05)
+  result['stop_ack']={r:stops[r].get_state()==3 for r in robots};time.sleep(1.)
+  park_refs={r:list(state[r]['physical']) for r in robots if state[r]['physical']};park_started=time.monotonic();result['max_parked_command']={r:0. for r in robots}
+  until=min(t0+2355,time.monotonic()+3)
+  while time.monotonic()<until:
+   for r in park_refs:
+    p=state[r]['physical'];d=math.hypot(p[0]-park_refs[r][0],p[1]-park_refs[r][1]);result['parking_drift_m'][r]=max(result['parking_drift_m'].get(r,0.),d)
+   time.sleep(.05)
+ except Exception as exc:result['errors'].append('stop:'+str(exc))
+ result.update(score_sets(sources));result['mapping_stats']=mapping_stats;result['ownership_epochs']=epoch;result['contacts']=contact_monitor.result() if contact_monitor else None
+ result['final_poses']={r:dict(physical=state[r]['physical'],goal=state[r]['goal']) for r in robots}
+ with (out/'union_plane_cells.csv').open('w') as f:
+  f.write('ix,iy\n');f.writelines('%d,%d\n'%k for k in sorted(set().union(*sources.values())))
+ result['checks']['independent_native_score_csvs_match']={}
+ for r in robots:
+  path=out/r/'score/known_plane_cells.csv'
+  result['checks']['independent_native_score_csvs_match'][r]=path.exists() and {(int(row['ix']),int(row['iy'])) for row in csv.DictReader(path.open())}==sources[r]
+ dump(out/'result.json',result)
+ for name,c in reversed(children):
+  if c.poll() is None:
+   try:os.killpg(c.pid,signal.SIGINT)
+   except ProcessLookupError:pass
+ until=min(t0+2385,time.monotonic()+7)
+ while owned() and time.monotonic()<until:time.sleep(.1)
+ if owned():kill_owned(signal.SIGTERM);time.sleep(.5)
+ if owned():kill_owned(signal.SIGKILL)
+ result['runtime_wall_s']=time.monotonic()-t0;result['remaining_owned_pids']=owned();result['post_cleanup_runtime']=runtime();result['checks']['runtime_idle']=not result['post_cleanup_runtime']['processes'] and not any(result['post_cleanup_runtime']['ports_in_use'].values());result['checks']['within_2400_wall']=result['runtime_wall_s']<=2400
+ dump(out/'result.json',result);l=json.loads(LIMITS.read_text());l['attempts'][-1].update(state='complete',finish_reason=result['finish_reason'],runtime_wall_s=result['runtime_wall_s'],T95_sim_s=result['T95_sim_s'],area_m2=result['area_m2']);l['new_attempts_blocked']=len(l['attempts'])>=4;dump(LIMITS,l);lock_state('idle',False);done.set()
+ if gate_thread:gate_thread.join(.3)
+ event('complete',reason=result['finish_reason'],area_m2=result['area_m2'],T95_sim_s=result['T95_sim_s'],wall_s_total=result['runtime_wall_s']);events.close();metrics.close();assignment_log.close();planlog.close();startup_trace.close()

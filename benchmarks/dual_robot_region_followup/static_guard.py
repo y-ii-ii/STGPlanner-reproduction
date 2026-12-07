@@ -1,0 +1,83 @@
+"""Additional command admission against observed occupied terrain cells.
+
+Unknown cells retain the native controller's handling except a bounded wall-end uncertainty buffer. This guard does not
+certify unobserved space. Zero is always permitted as an emergency stop.
+"""
+import math
+import numpy as np
+from traffic import advance,RADIUS
+
+class StaticObstacleGuard:
+    def __init__(self,margin=.06,hold=.4,latency=.15,decel=2.,angular_decel=2.,dt=.05):
+        self.margin=margin;self.hold=hold;self.latency=latency;self.decel=decel;self.angular_decel=angular_decel;self.dt=dt;self.cache={};self.last={}
+        self.stats=dict(checks=0,known_obstacle_rejections=0,no_fresh_grid_rejections=0,buffer_escape_admissions=0)
+    def occupied(self,index,g):
+        key=(g['stamp'],id(g['data']))
+        if index not in self.cache or self.cache[index][0]!=key:
+            data=np.asarray(g['data']);r=g['resolution'];ox,oy=g['origin'];w=g['width'];h=g['height'];mask=(data>=50).reshape(h,w);buffer=np.zeros((h,w),dtype=bool)
+            # Bounded uncertainty at an observed straight wall end; never cross a known-free cell.
+            for iy,ix in np.argwhere(mask):
+                for dx,dy in [(1,0),(-1,0),(0,1),(0,-1),(1,1),(-1,-1),(1,-1),(-1,1)]:
+                    if not all(0<=ix-k*dx<w and 0<=iy-k*dy<h and mask[iy-k*dy,ix-k*dx] for k in (1,2,3)):continue
+                    for k in range(1,int(.45/(r*math.hypot(dx,dy))+1e-6)+1):
+                        x=ix+k*dx;y=iy+k*dy
+                        if not (0<=x<w and 0<=y<h) or data[y*w+x]!=-1:break
+                        buffer[y,x]=True
+            indices=np.flatnonzero(mask|buffer)
+            self.cache[index]=(key,ox+(indices%w+.5)*r,oy+(indices//w+.5)*r,r/2)
+        return self.cache[index][1:]
+    def trajectories(self,pose,command,current):
+        dt=self.dt
+        for delayed in [False,True]:
+            p=tuple(pose);v,w=current if delayed else command;points=[p];t=0.
+            limit=self.hold+(self.latency if delayed else 0)
+            while t<limit-1e-8:
+                step=min(dt,limit-t)
+                if delayed and t>=self.latency:
+                    v+=max(-self.decel*step,min(self.decel*step,command[0]-v));w+=max(-self.angular_decel*step,min(self.angular_decel*step,command[1]-w))
+                p=advance(p,v,w,step);points.append(p);t+=step
+            while abs(v)+abs(w)>1e-8:
+                v=math.copysign(max(0.,abs(v)-self.decel*dt),v);w=math.copysign(max(0.,abs(w)-self.angular_decel*dt),w)
+                p=advance(p,v,w,dt);points.append(p)
+            yield points
+    def safe(self,index,pose,command,g,current=(0.,0.)):
+        self.stats['checks']+=1
+        if abs(command[0])+abs(command[1])<1e-8:return True
+        if not all(math.isfinite(v) for v in (*pose,*command,*current)) or not g or g.get('width',0)<=0 or g.get('height',0)<=0 or len(g.get('origin',[]))!=2 or not all(math.isfinite(v) for v in g.get('origin',[])) or not math.isfinite(g.get('stamp',float('nan'))) or not g.get('fresh',False) or g.get('frame')!='world' or g.get('resolution',0)<=0 or len(g.get('data',[]))!=g.get('width',0)*g.get('height',0):
+            self.stats['no_fresh_grid_rejections']+=1;self.last[index]=dict(reason='NO_FRESH_OBSERVED_GRID');return False
+        xx,yy,cell=self.occupied(index,g)
+        if len(xx)==0:return True
+        vmax=max(abs(command[0]),abs(current[0]));wmax=max(abs(command[1]),abs(current[1]));margin=self.margin+(vmax+RADIUS*wmax)*self.dt/2+self.decel*self.dt*self.dt
+        hx=.35+margin;hy=.30+margin
+        for trajectory in self.trajectories(pose,command,current):
+            points=np.asarray(trajectory);x=points[:,0,None];y=points[:,1,None];c=np.cos(points[:,2,None]);s=np.sin(points[:,2,None]);ac=np.abs(c);ss=np.abs(s);dx=xx[None,:]-x;dy=yy[None,:]-y
+            hit=(np.abs(dx)<=hx*ac+hy*ss+cell)&(np.abs(dy)<=hx*ss+hy*ac+cell)&(np.abs(dx*c+dy*s)<=hx+cell*(ac+ss))&(np.abs(-dx*s+dy*c)<=hy+cell*(ac+ss))
+            if np.any(hit) and abs(command[0])<=.3 and abs(command[1])<=.4:
+                # An updated grid may overlap only the EXTRA buffer at the present pose.
+                # Permit low-speed departure only if actual body-cell separation is positive
+                # and its minimum never decreases below the initial value or the normal margin. No physical overlap exemption.
+                gap=np.maximum.reduce([np.abs(dx)-.35*ac-.30*ss-cell,np.abs(dy)-.35*ss-.30*ac-cell,np.abs(dx*c+dy*s)-.35-cell*(ac+ss),np.abs(-dx*s+dy*c)-.30-cell*(ac+ss)])
+                initial=float(np.min(gap[0]));minimum=np.min(gap,axis=1)
+                # Compare minimum body clearance, because nearest wall cells change during rotation.
+                if initial>.02 and np.all(minimum>=min(initial,self.margin)-1e-4):
+                    hit[:]=False;self.stats['buffer_escape_admissions']+=1
+            if np.any(hit) and abs(command[0])<=.2 and abs(command[1])<=.3:
+                # Recovery from discretization overlap already present in the current cell boxes.
+                # Occupied sample centres must remain outside the actual body with positive gap.
+                # No new occupied cell box may be entered; existing penetration must not increase.
+                gap=np.maximum.reduce([np.abs(dx)-.35*ac-.30*ss-cell,np.abs(dy)-.35*ss-.30*ac-cell,np.abs(dx*c+dy*s)-.35-cell*(ac+ss),np.abs(-dx*s+dy*c)-.30-cell*(ac+ss)])
+                pointgap=np.maximum.reduce([np.abs(dx)-.35*ac-.30*ss,np.abs(dy)-.35*ss-.30*ac,np.abs(dx*c+dy*s)-.35,np.abs(-dx*s+dy*c)-.30])
+                initial=gap[0];penetration=np.maximum(0,-gap);old=initial<0
+                monotone=np.all(np.diff(np.sum(penetration,axis=1))<=1e-4)
+                no_new=not np.any(gap[:,~old]<-1e-4)
+                if old.any() and np.min(initial)>-.12 and np.min(pointgap)>.02 and no_new and monotone and np.sum(penetration[-1])<np.sum(penetration[0])-1e-4:
+                    hit[:]=False;self.stats.setdefault('current_voxel_departures',0);self.stats['current_voxel_departures']+=1
+            if np.any(hit):
+                a,b=np.argwhere(hit)[0];self.stats['known_obstacle_rejections']+=1;self.last[index]=dict(reason='OCCUPIED_OR_WALL_END_BUFFER_SWEEP',sweep_pose=points[a].tolist(),occupied_cell=[float(xx[b]),float(yy[b])],margin_m=margin,grid_stamp=g['stamp']);return False
+        return True
+
+    def choose(self,index,pose,command,g,current=(0.,0.)):
+        candidates=[command,tuple(v*.5 for v in command),tuple(v*.25 for v in command),(0.,command[1]),tuple(v*.1 for v in command),(0.,.3),(0.,-.3),(0.,.2),(0.,-.2),(.15,0.),(0.,0.)]
+        for candidate in candidates:
+            if self.safe(index,pose,candidate,g,current):return tuple(candidate)
+        return (0.,0.)

@@ -1,5 +1,9 @@
 #include <math.h>
 #include <ros/ros.h>
+#include <string>
+
+// Data remain in the frame of the supplied registered cloud and odometry.
+std::string outputMapFrame = "map";
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -191,6 +195,7 @@ int main(int argc, char **argv) {
     ros::init(argc, argv, "terrainAnalysis");
     ros::NodeHandle nh;
     ros::NodeHandle nhPrivate("~");
+    nhPrivate.param<std::string>("output_frame", outputMapFrame, "map");
 
     nhPrivate.getParam("scanVoxelSize", scanVoxelSize);
     nhPrivate.getParam("decayTime", decayTime);
@@ -643,7 +648,7 @@ int main(int argc, char **argv) {
             sensor_msgs::PointCloud2 terrainCloud2;
             pcl::toROSMsg(*terrainCloudElev, terrainCloud2);
             terrainCloud2.header.stamp = ros::Time().fromSec(laserCloudTime);
-            terrainCloud2.header.frame_id = "map";
+            terrainCloud2.header.frame_id = outputMapFrame;
             pubLaserCloud.publish(terrainCloud2);
         }
 

@@ -1,0 +1,40 @@
+import json,subprocess,sys,shutil,xml.etree.ElementTree as E
+from common_native import *
+def run(index,arm,full_preservation=False):
+ idle();out=ROOT/'benchmarks/results'/('native_team_scene4_20261029_%02d_%s'%(index,arm));m=json.loads((out/'manifest.json').read_text());l=json.loads(LIMITS.read_text());assert not any(a['index']==index for a in l['attempts'])
+ checks={};tests=subprocess.run(['bash',str(CODE/'offline.sh')],capture_output=True,text=True,timeout=60);(out/'offline_tests.log').write_text(tests.stdout+tests.stderr);checks['native_and_python_contracts_29']=tests.returncode==0
+ for f in ['simulation','stack','mapping']:
+  for flag in ['--nodes','--dump-params']:
+   c=subprocess.run(['roslaunch',flag,str(out/'frozen'/(f+'.launch'))],capture_output=True,text=True,timeout=60);checks[f+flag]=c.returncode==0
+   (out/'frozen'/(f+flag+'.txt')).write_text(c.stdout+'\n'+c.stderr)
+ checks['world_identical_to_original_scene4']=m['world_sha256']==sha(ROOT/'catkin_ws/src/STGPlanner/stgp_planner/exploration_manager/worlds/Scene4.world')==sha(out/'frozen/Scene4.world')
+ from preflight_geometry import check as check_geometry
+ geometry=check_geometry(out/'frozen/Scene4.world',m['starts'],m['initialization_targets'],['robot_'+str(i+1) for i in range(m['robot_count'])]);dump(out/'initialization_geometry.json',geometry);checks['offline_initialization_geometry']=geometry['passed']
+ stack=E.parse(out/'frozen/stack.launch').getroot()
+ for g in stack.findall('group'):
+  r=g.get('ns');n=g.find('node[@name="topo_planner_node"]');remaps={p.get('from'):p.get('to') for p in n.findall('remap')}
+  import yaml
+  checks[r+'_bottom_controller_speed2']=float(yaml.safe_load((out/'frozen'/(r+'_controllers.yaml')).read_text())['jackal_velocity_controller']['linear']['x']['max_velocity'])==2.
+  checks[r+'_own_odometry']=remaps['odometry']=='/'+r+'/base_link/odometry';checks[r+'_separate_source_sync']=remaps['point_cloud']!=remaps['remote_point_cloud']
+  for name in ['localPlanner','pathFollower']:
+   n=g.find('node[@name="'+name+'"]');checks[r+'_'+name+'_speed2']=all(float(n.find('param[@name="'+p+'"]').get('value'))==2. for p in ['maxSpeed','autonomySpeed'])
+ # The isolated deployed source must match every delivered source file.
+ ws=Path('/opt/stgplanner/dual_robot_native_scene4_ws/src/planner');changes=[]
+ for p in (CODE/'overlay_src/planner').rglob('*'):
+  if p.is_file() and (not (ws/p.relative_to(CODE/'overlay_src/planner')).is_file() or sha(p)!=sha(ws/p.relative_to(CODE/'overlay_src/planner'))):changes.append(str(p))
+ checks['compiled_source_tree_matches_delivery']=not changes
+ if full_preservation:
+  b=preserved();dump(DELIVERY/'preservation_preflight.json',b);checks['all_old_results_and_baseline_preserved']=b['all_preserved']
+ checks['finite_ledger_unchanged']=l['max_attempts']==4 and l['arm_caps']=={'single':1,'dual':3} and l['max_wall_seconds_including_startup']==2400 and not l['next_stage_authorized']
+ receipt=json.loads((DELIVERY/'native_build_receipt.json').read_text()) if (DELIVERY/'native_build_receipt.json').exists() else None
+ checks['final_native_build_succeeded']=receipt is not None and all(sha(p)==h for p,h in receipt['binary_sha256'].items()) and all(sha(CODE/'overlay_src/planner'/p)==h for p,h in receipt['source_sha256'].items())
+ check=dict(checks=checks,all_passed=all(checks.values()),source_differences=changes,runtime=idle(),new_simulations_started_by_preflight=0)
+ dump(out/'offline_preflight.json',check);assert check['all_passed'],check
+ # Finalize only the unattempted manifest; retain its earlier preparation copy.
+ backup=out/'manifest_before_preflight.json'
+ if not backup.exists():shutil.copy2(out/'manifest.json',backup)
+ m['executables']={k:dict(path=v['path'],sha256=sha(v['path'])) for k,v in m['executables'].items()}
+ m['implementation_sha256']={str(p.relative_to(CODE)):sha(p) for p in CODE.rglob('*') if p.is_file() and '__pycache__' not in str(p) and 'bin/' not in str(p.relative_to(CODE))}
+ m['frozen_sha256']={str(p.relative_to(out)):sha(p) for p in (out/'frozen').iterdir() if p.is_file()};m['offline_preflight_sha256']=sha(out/'offline_preflight.json');dump(out/'manifest.json',m)
+ l['offline_preflight_passed']=True;l['last_preflight_path']=str(out/'offline_preflight.json');dump(LIMITS,l);print(json.dumps(check),flush=True)
+if __name__=='__main__':run(int(sys.argv[1]),sys.argv[2],len(sys.argv)>3 and sys.argv[3]=='full')

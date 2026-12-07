@@ -44,3 +44,8 @@
 
 /evidence/gbp2-optimization-20261028/** -text
 /evidence/gbp2-optimization-20261028/** whitespace=-blank-at-eol,-blank-at-eof
+
+# Preserve the selected Scene4 legacy worktree source bytes.
+/benchmarks/dual_robot_*/** -text
+/stgp_planner/robot_move/cmu_planner/local_planner/src/localPlanner.cpp -text
+/stgp_planner/robot_move/cmu_planner/terrain_analysis/src/terrainAnalysis.cpp -text

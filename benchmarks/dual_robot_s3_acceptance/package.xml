@@ -1,0 +1,1 @@
+<package format="2"><name>team_s3_acceptance</name><version>0.1.0</version><description>Isolated S3 acceptance repairs</description><maintainer email="local@example.invalid">Local</maintainer><license>BSD</license><exec_depend>rospy</exec_depend></package>

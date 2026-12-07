@@ -3,6 +3,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <ros/ros.h>
+#include <string>
+
+// Default preserves the original single-robot frame; S1 sets this per robot.
+std::string outputBaseFrame = "base_link";
 
 #include <message_filters/subscriber.h>
 #include <message_filters/synchronizer.h>
@@ -505,6 +509,7 @@ int main(int argc, char** argv)
   ros::init(argc, argv, "localPlanner");
   ros::NodeHandle nh;
   ros::NodeHandle nhPrivate = ros::NodeHandle("~");
+  nhPrivate.param<std::string>("output_base_frame", outputBaseFrame, "base_link");
 
   nhPrivate.getParam("pathFolder", pathFolder);
   nhPrivate.getParam("vehicleLength", vehicleLength);
@@ -862,7 +867,7 @@ int main(int argc, char** argv)
           }
 
           path.header.stamp = ros::Time().fromSec(odomTime);
-          path.header.frame_id = "base_link";
+          path.header.frame_id = outputBaseFrame;
           pubPath.publish(path);
 
           #if PLOTPATHSET == 1
@@ -908,7 +913,7 @@ int main(int argc, char** argv)
           sensor_msgs::PointCloud2 freePaths2;
           pcl::toROSMsg(*freePaths, freePaths2);
           freePaths2.header.stamp = ros::Time().fromSec(odomTime);
-          freePaths2.header.frame_id = "base_link";
+          freePaths2.header.frame_id = outputBaseFrame;
           pubFreePaths.publish(freePaths2);
           #endif
         }
@@ -934,7 +939,7 @@ int main(int argc, char** argv)
         path.poses[0].pose.position.z = 0;
 
         path.header.stamp = ros::Time().fromSec(odomTime);
-        path.header.frame_id = "base_link";
+        path.header.frame_id = outputBaseFrame;
         pubPath.publish(path);
 
         #if PLOTPATHSET == 1
@@ -942,7 +947,7 @@ int main(int argc, char** argv)
         sensor_msgs::PointCloud2 freePaths2;
         pcl::toROSMsg(*freePaths, freePaths2);
         freePaths2.header.stamp = ros::Time().fromSec(odomTime);
-        freePaths2.header.frame_id = "base_link";
+        freePaths2.header.frame_id = outputBaseFrame;
         pubFreePaths.publish(freePaths2);
         #endif
       }

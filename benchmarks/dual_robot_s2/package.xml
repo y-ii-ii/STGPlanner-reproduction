@@ -1,0 +1,1 @@
+<package format="2"><name>team_mapping_s2</name><version>0.1.0</version><description>Isolated S2 known-pose map validation</description><maintainer email="local@example.invalid">Local</maintainer><license>BSD</license><exec_depend>rospy</exec_depend></package>
