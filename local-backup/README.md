@@ -20,7 +20,7 @@
 ```powershell
 $root = 'D:\STGPlanner'
 $repo = "$root\catkin_ws\src\STGPlanner"
-git clone --branch fix/fael-gbp2-progress https://github.com/y-ii-ii/STGPlanner-reproduction.git $repo
+git clone -c core.longpaths=true -c core.autocrlf=false --branch fix/fael-gbp2-progress https://github.com/y-ii-ii/STGPlanner-reproduction.git $repo
 git -C $repo worktree add "$root\codex\worktrees\dual-jackal-s1" backup/scene4-dual-20261207
 git -C $repo worktree add "$root\codex\worktrees\multi-robot-topology" backup/stgplanner-20261207
 Copy-Item -LiteralPath "$repo\deployment\scripts" -Destination $root -Recurse
@@ -30,7 +30,7 @@ $archive = "$root\codex\worktrees\multi-robot-topology\local-backup"
 Copy-Item -Path "$archive\codex\*" -Destination "$root\codex" -Recurse
 ```
 
-已有相同布局的仓库可以先 `git fetch origin --tags`，然后在各自工作树更新相应分支。恢复到已有目录前先核对 Git 状态和现存文件。
+已有相同布局的仓库可以先设置 `git config core.longpaths true`，再执行 `git fetch origin --tags`，然后在各自工作树更新相应分支。恢复到已有目录前先核对 Git 状态和现存文件。
 
 ## 恢复构建环境
 
